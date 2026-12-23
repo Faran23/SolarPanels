@@ -1,4 +1,5 @@
 {
+  "block.solar_panels.solar_panel": "Solar Panel",
   "itemGroup.solar_panels": "Solar Panel",
   "solar_panels.configuration.baseCapacity": "Base Capacity",
   "solar_panels.configuration.baseGeneration": "Base Generation",

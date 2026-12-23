@@ -1,0 +1,28 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "solar_panels:block/solar_panel_on"
+      },
+      "when": {
+        "powered": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "solar_panels:block/solar_panel_off"
+      },
+      "when": {
+        "powered": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "solar_panels:block/solar_panel_lens"
+      },
+      "when": {
+        "lens": "true"
+      }
+    }
+  ]
+}

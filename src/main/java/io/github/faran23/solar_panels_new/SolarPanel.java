@@ -1,15 +1,18 @@
 package io.github.faran23.solar_panels_new;
 
 import com.mojang.logging.LogUtils;
+import com.mojang.serialization.Codec;
 import io.github.faran23.solar_panels_new.config.ClientConfig;
 import io.github.faran23.solar_panels_new.config.ServerConfig;
 import io.github.faran23.solar_panels_new.panel.SolarPanelBlock;
+import io.github.faran23.solar_panels_new.panel.SolarPanelBlockEntity;
 import io.github.faran23.solar_panels_new.upgrade.PanelStats;
 import io.github.faran23.solar_panels_new.upgrade.PanelUpgrades;
 import io.github.faran23.solar_panels_new.util.Tooltips;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -18,6 +21,8 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
@@ -52,12 +57,21 @@ public class SolarPanel {
             SOLAR_PANEL,
             properties -> properties.fireResistant());
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SolarPanelBlockEntity>> SOLAR_PANEL_BE =
+            BLOCK_ENTITIES.register("solar_panel",
+                    () -> new BlockEntityType<>(SolarPanelBlockEntity::new, SOLAR_PANEL.get()));
+
     // components
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<PanelUpgrades>> UPGRADES =
             COMPONENTS.registerComponentType("installed_upgrades", builder -> builder
                     .persistent(PanelUpgrades.CODEC)
                     .networkSynchronized(PanelUpgrades.STREAM_CODEC)
             );
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> STORED_ENERGY =
+            COMPONENTS.registerComponentType("stored_energy", builder -> builder
+                    .persistent(Codec.intRange(0, Integer.MAX_VALUE))
+                    .networkSynchronized(ByteBufCodecs.VAR_INT));
 
     public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MODID);
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> CREATIVE_TAB = CREATIVE_MODE_TABS.register("solar_panels", () -> CreativeModeTab.builder()
@@ -77,5 +91,9 @@ public class SolarPanel {
 
         modContainer.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
         modContainer.registerConfig(ModConfig.Type.SYNCED, ServerConfig.SPEC);
+
+        modEventBus.addListener((RegisterCapabilitiesEvent event) ->
+                event.registerBlockEntity(Capabilities.Energy.BLOCK, SOLAR_PANEL_BE.get(),
+                        (panel, side) -> panel.getEnergyHandler()));
     }
 }

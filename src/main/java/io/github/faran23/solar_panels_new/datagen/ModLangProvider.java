@@ -35,6 +35,8 @@ public class ModLangProvider extends LanguageProvider {
         config("previewColor", "Preview Color");
         config("showDetailedTooltips", "Show Detailed Tooltips");
         config("defaultPanelColor", "Default Panel Color");
+
+        add(SolarPanel.SOLAR_PANEL.get(), "Solar Panel");
     }
 
     private void config(String key, String name) {

@@ -1,0 +1,166 @@
+package io.github.faran23.solar_panels_new.panel;
+
+import io.github.faran23.solar_panels_new.SolarPanel;
+import io.github.faran23.solar_panels_new.config.ServerConfig;
+import io.github.faran23.solar_panels_new.upgrade.PanelStats;
+import io.github.faran23.solar_panels_new.upgrade.PanelUpgrades;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponentGetter;
+import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.util.Mth;
+import net.minecraft.world.attribute.EnvironmentAttributes;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.neoforged.neoforge.transfer.energy.EnergyHandler;
+
+public class SolarPanelBlockEntity extends BlockEntity {
+    public enum Status { GENERATING, NIGHT, RAIN, NO_SKY, FULL }
+
+    private int energy;
+    private PanelUpgrades upgrades = PanelUpgrades.EMPTY;
+
+    public SolarPanelBlockEntity(BlockPos pos, BlockState state) {
+        super(SolarPanel.SOLAR_PANEL_BE.get(), pos, state);
+    }
+
+    public void tickServer() {
+        BlockState state = getBlockState()
+                .setValue(SolarPanelBlock.POWERED, factor() > 0)
+                .setValue(SolarPanelBlock.LENS, upgrades.lens());
+        if (state != getBlockState()) {
+            level.setBlockAndUpdate(worldPosition, state);
+        }
+
+        int stored = (int) Math.min((long) energy + currentOutput(), getCapacity());
+        if (stored != energy) {
+            energy = stored;
+            setChanged();
+        }
+    }
+
+    private boolean hasSky() {
+        return level.dimensionType().hasSkyLight()
+                && !level.dimensionType().hasFixedTime()
+                && level.canSeeSky(worldPosition.above());
+    }
+
+    private boolean isNight() {
+        float degrees = level.environmentAttributes().getValue(EnvironmentAttributes.SUN_ANGLE, worldPosition);
+        return Mth.cos(degrees * Mth.DEG_TO_RAD) <= 0;
+    }
+
+    private double factor() {
+        if (!hasSky()) {
+            return 0;
+        }
+        if (upgrades.lens()) {
+            return 1;
+        }
+        double factor = 1;
+        if (isNight()) {
+            factor = ServerConfig.nightMultiplier();
+        }
+        if (level.isRaining()) {
+            factor = Math.min(factor, ServerConfig.rainMultiplier());
+        }
+        return factor;
+    }
+
+    public Status status() {
+        if (!hasSky()) {
+            return Status.NO_SKY;
+        }
+        if (energy >= getCapacity()) {
+            return Status.FULL;
+        }
+        double factor = factor();
+        if (factor >= 1) {
+            return Status.GENERATING;
+        }
+        if (isNight() && (factor == 0 || !level.isRaining())) {
+            return Status.NIGHT;
+        }
+        return Status.RAIN;
+    }
+
+    public int fullSunOutput() {
+        return PanelStats.fullSunOutput(upgrades);
+    }
+
+    public int currentOutput() {
+        return (int) Math.floor(fullSunOutput() * factor());
+    }
+
+    public int getCapacity() {
+        return PanelStats.capacity(upgrades);
+    }
+
+    public int getEnergy() {
+        return energy;
+    }
+
+    public void setEnergy(int value) {
+        energy = Math.clamp(value, 0, getCapacity());
+        setChanged();
+    }
+
+    public PanelUpgrades getUpgrades() {
+        return upgrades;
+    }
+
+    public void setUpgrades(PanelUpgrades value) {
+        upgrades = value;
+        energy = Math.min(energy, getCapacity());
+        setChanged();
+        if (level != null && getBlockState().getValue(SolarPanelBlock.LENS) != value.lens()) {
+            level.setBlockAndUpdate(worldPosition, getBlockState().setValue(SolarPanelBlock.LENS, value.lens()));
+        }
+    }
+
+    @Override
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        output.putInt("energy", energy);
+        output.store("upgrades", PanelUpgrades.CODEC, upgrades);
+    }
+
+    @Override
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        energy = input.getIntOr("energy", 0);
+        upgrades = input.read("upgrades", PanelUpgrades.CODEC).orElse(PanelUpgrades.EMPTY);
+    }
+
+    @Override
+    protected void applyImplicitComponents(DataComponentGetter components) {
+        super.applyImplicitComponents(components);
+        upgrades = components.getOrDefault(SolarPanel.UPGRADES.get(), PanelUpgrades.EMPTY);
+        energy = Math.min(components.getOrDefault(SolarPanel.STORED_ENERGY.get(), 0), getCapacity());
+    }
+
+    @Override
+    protected void collectImplicitComponents(DataComponentMap.Builder builder) {
+        super.collectImplicitComponents(builder);
+        // Skip empty values so that unused panels still stack
+        if (!upgrades.equals(PanelUpgrades.EMPTY)) {
+            builder.set(SolarPanel.UPGRADES.get(), upgrades);
+        }
+        if (energy > 0) {
+            builder.set(SolarPanel.STORED_ENERGY.get(), energy);
+        }
+    }
+
+    @Override
+    public void removeComponentsFromTag(ValueOutput output) {
+        output.discard("upgrades");
+        output.discard("energy");
+    }
+
+    private final EnergyHandler energyHandler = new PanelEnergyHandler(this);
+
+    public EnergyHandler getEnergyHandler() {
+        return energyHandler;
+    }
+}

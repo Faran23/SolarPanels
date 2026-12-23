@@ -1,10 +1,14 @@
 package io.github.faran23.solar_panels_new.datagen;
 
 import io.github.faran23.solar_panels_new.SolarPanel;
+import io.github.faran23.solar_panels_new.panel.SolarPanelBlock;
 import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.ItemModelGenerators;
 import net.minecraft.client.data.models.ModelProvider;
+import net.minecraft.client.data.models.blockstates.MultiPartGenerator;
 import net.minecraft.data.PackOutput;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.block.Block;
 
 public class ModModels extends ModelProvider {
     public ModModels(PackOutput output) {
@@ -13,5 +17,20 @@ public class ModModels extends ModelProvider {
 
     @Override
     protected void registerModels(BlockModelGenerators blockModels, ItemModelGenerators itemModels) {
+        Block panel = SolarPanel.SOLAR_PANEL.get();
+
+        blockModels.blockStateOutput.accept(MultiPartGenerator.multiPart(panel)
+                .with(BlockModelGenerators.condition(SolarPanelBlock.POWERED, true),
+                        BlockModelGenerators.plainVariant(model("solar_panel_on")))
+                .with(BlockModelGenerators.condition(SolarPanelBlock.POWERED, false),
+                        BlockModelGenerators.plainVariant(model("solar_panel_off")))
+                .with(BlockModelGenerators.condition(SolarPanelBlock.LENS, true),
+                        BlockModelGenerators.plainVariant(model("solar_panel_lens"))));
+
+        blockModels.registerSimpleItemModel(panel, model("solar_panel_on"));
+    }
+
+    private static Identifier model(String name) {
+        return Identifier.fromNamespaceAndPath(SolarPanel.MODID, "block/" + name);
     }
 }

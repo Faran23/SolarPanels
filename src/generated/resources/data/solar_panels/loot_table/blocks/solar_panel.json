@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:copy_components",
+            "include": [
+              "solar_panels:installed_upgrades",
+              "solar_panels:stored_energy"
+            ],
+            "source": "block_entity"
+          },
+          "name": "solar_panels:solar_panel"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "solar_panels:blocks/solar_panel"
+}
