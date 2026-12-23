@@ -1,13 +1,3 @@
 {
-  "itemGroup.solar_panels": "Example Mod Tab",
-  "block.solar_panels.example_block": "Example Block",
-  "item.solar_panels.example_item": "Example Item",
-
-  "solar_panels.configuration.title": "Solar Panel Configs",
-  "solar_panels.configuration.section.solar_panels.common.toml": "Solar Panel Configs",
-  "solar_panels.configuration.section.solar_panels.common.toml.title": "Solar Panel Configs",
-  "solar_panels.configuration.items": "Item List",
-  "solar_panels.configuration.logDirtBlock": "Log Dirt Block",
-  "solar_panels.configuration.magicNumberIntroduction": "Magic Number Text",
-  "solar_panels.configuration.magicNumber": "Magic Number"
+  "itemGroup.solar_panels": "Solar Panel"
 }
