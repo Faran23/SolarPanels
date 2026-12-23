@@ -16,6 +16,8 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.transfer.energy.EnergyHandler;
 
 public class SolarPanelBlockEntity extends BlockEntity {
+    private String oldColor = "";
+
     public enum Status { GENERATING, NIGHT, RAIN, NO_SKY, FULL }
 
     private int energy;
@@ -124,13 +126,30 @@ public class SolarPanelBlockEntity extends BlockEntity {
         super.saveAdditional(output);
         output.putInt("energy", energy);
         output.store("upgrades", PanelUpgrades.CODEC, upgrades);
+        if (!oldColor.isEmpty()) {
+            output.putString("old_color", oldColor);
+        }
     }
 
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
+        if (input.getInt("Gen").isPresent()) {
+            loadOldPanel(input);
+            return;
+        }
         energy = input.getIntOr("energy", 0);
         upgrades = input.read("upgrades", PanelUpgrades.CODEC).orElse(PanelUpgrades.EMPTY);
+        oldColor = input.getStringOr("old_color", "");
+    }
+
+    // Old mod compat
+    private void loadOldPanel(ValueInput input) {
+        int efficiency = Math.max(0, (input.getIntOr("Gen", 20) - 20) / 20);
+        int capacity = Math.max(0, (input.getIntOr("Capacity", 10000) - 10000) / 10000);
+        upgrades = new PanelUpgrades(efficiency, capacity, false);
+        energy = Math.clamp(input.getIntOr("Energy", 0), 0, getCapacity());
+        oldColor = input.getStringOr("Color", "");
     }
 
     @Override
