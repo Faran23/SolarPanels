@@ -37,6 +37,14 @@ public class ModLangProvider extends LanguageProvider {
         config("defaultPanelColor", "Default Panel Color");
 
         add(SolarPanel.SOLAR_PANEL.get(), "Solar Panel");
+
+        add("tooltip.solar_panels.output", "Output: %s");
+        add("tooltip.solar_panels.capacity", "Capacity: %s");
+        add("tooltip.solar_panels.efficiency_upgrades", "Efficiency ×%s");
+        add("tooltip.solar_panels.capacity_upgrades", "Capacity ×%s");
+        add("tooltip.solar_panels.lens", "☾ Works at night and in rain");
+        add("tooltip.solar_panels.no_lens", "Daytime only · %s%% in rain");
+        add("tooltip.solar_panels.upgrades_header", "Upgrades:");
     }
 
     private void config(String key, String name) {

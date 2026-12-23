@@ -22,5 +22,12 @@
   "solar_panels.configuration.showDetailedTooltips": "Show Detailed Tooltips",
   "solar_panels.configuration.showPlacementPreview": "Show Placement Preview",
   "solar_panels.configuration.title": "Solar Panel Settings",
-  "tooltip.solar_panels.shift": "Hold [Shift] for details"
+  "tooltip.solar_panels.capacity": "Capacity: %s",
+  "tooltip.solar_panels.capacity_upgrades": "Capacity ×%s",
+  "tooltip.solar_panels.efficiency_upgrades": "Efficiency ×%s",
+  "tooltip.solar_panels.lens": "☾ Works at night and in rain",
+  "tooltip.solar_panels.no_lens": "Daytime only · %s%% in rain",
+  "tooltip.solar_panels.output": "Output: %s",
+  "tooltip.solar_panels.shift": "Hold [Shift] for details",
+  "tooltip.solar_panels.upgrades_header": "Upgrades:"
 }
