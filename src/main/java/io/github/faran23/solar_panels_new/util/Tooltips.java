@@ -1,0 +1,37 @@
+package io.github.faran23.solar_panels_new.util;
+
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
+
+import java.util.Locale;
+
+public class Tooltips {
+    public static final Style TITLE = Style.EMPTY.withColor(ChatFormatting.GOLD);
+    public static final Style LABEL = Style.EMPTY.withColor(ChatFormatting.GRAY);
+    public static final Style VALUE =  Style.EMPTY.withColor(ChatFormatting.WHITE);
+    public static final Style LENS = Style.EMPTY.withColor(ChatFormatting.AQUA);
+    public static final Style HINT =  Style.EMPTY.withColor(ChatFormatting.DARK_GRAY);
+
+    public static String formatFE(long fe) {
+        if (fe <= 100_000) {
+            return String.format(Locale.US, "%,d FE", fe);
+        }
+        if (fe < 1_000_000) {
+            return shorten(fe, 1_000, "k");
+        }
+        return shorten(fe, 1_000_000, "M");
+    }
+
+    public static Component shiftHint() {
+        return Component.translatable("tooltip.solar_panels.shift").withStyle(HINT);
+    }
+
+    private static String shorten(long fe, long unit, String suffix) {
+        long tenths = fe / (unit / 10);
+        long whole = tenths / 10;
+        long fraction = tenths % 10;
+        String decimal = fraction == 0 ? "" : "." + fraction;
+        return String.format(Locale.US, "%,d%s%s FE", whole, decimal, suffix);
+    }
+}
