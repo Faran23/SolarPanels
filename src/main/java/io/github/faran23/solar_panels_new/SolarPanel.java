@@ -3,24 +3,26 @@ package io.github.faran23.solar_panels_new;
 import com.mojang.logging.LogUtils;
 import io.github.faran23.solar_panels_new.config.ClientConfig;
 import io.github.faran23.solar_panels_new.config.ServerConfig;
+import io.github.faran23.solar_panels_new.panel.SolarPanelBlock;
 import io.github.faran23.solar_panels_new.upgrade.PanelStats;
 import io.github.faran23.solar_panels_new.upgrade.PanelUpgrades;
 import io.github.faran23.solar_panels_new.util.Tooltips;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.CreativeModeTab;
-import net.minecraft.world.item.CreativeModeTabs;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
+import net.minecraft.world.item.*;
+import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
+import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 
@@ -34,6 +36,22 @@ public class SolarPanel {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MODID);
     public static final DeferredRegister.DataComponents COMPONENTS = DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, MODID);
 
+    // blocks
+    public static final DeferredBlock<SolarPanelBlock> SOLAR_PANEL = BLOCKS.registerBlock(
+            "solar_panel",
+            SolarPanelBlock::new,
+            properties -> properties
+                    .strength(2.0F, 3_600_000.0F)
+                    .sound(SoundType.METAL)
+                    .noOcclusion()
+                    .pushReaction(PushReaction.IMMOVEABLE)
+                    .lightLevel(state -> state.getValue(SolarPanelBlock.POWERED) ? 15 : 0));
+
+    public static final DeferredItem<BlockItem> SOLAR_PANEL_ITEM = ITEMS.registerSimpleBlockItem(
+            "solar_panel",
+            SOLAR_PANEL,
+            properties -> properties.fireResistant());
+
     // components
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<PanelUpgrades>> UPGRADES =
             COMPONENTS.registerComponentType("installed_upgrades", builder -> builder
@@ -45,8 +63,9 @@ public class SolarPanel {
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> CREATIVE_TAB = CREATIVE_MODE_TABS.register("solar_panels", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.solar_panels"))
             .withTabsBefore(CreativeModeTabs.COMBAT)
-            .icon(() -> new ItemStack(Items.DAYLIGHT_DETECTOR))
+            .icon(() -> new ItemStack(SOLAR_PANEL_ITEM.get()))
             .displayItems((parameters, output) -> {
+                output.accept(SOLAR_PANEL_ITEM.get());
             }).build());
 
     public SolarPanel(IEventBus modEventBus, ModContainer modContainer) {
