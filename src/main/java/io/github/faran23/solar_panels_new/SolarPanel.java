@@ -1,6 +1,7 @@
 package io.github.faran23.solar_panels_new;
 
 import io.github.faran23.solar_panels_new.config.ClientConfig;
+import io.github.faran23.solar_panels_new.config.ServerConfig;
 import io.github.faran23.solar_panels_new.upgrade.PanelUpgrades;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
@@ -51,5 +52,6 @@ public class SolarPanel {
         COMPONENTS.register(modEventBus);
 
         modContainer.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
+        modContainer.registerConfig(ModConfig.Type.SYNCED, ServerConfig.SPEC);
     }
 }
