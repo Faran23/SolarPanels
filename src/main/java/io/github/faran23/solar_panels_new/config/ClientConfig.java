@@ -1,6 +1,6 @@
 package io.github.faran23.solar_panels_new.config;
 
-import net.minecraft.world.item.DyeColor;
+import io.github.faran23.solar_panels_new.color.GroupColor;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 public class ClientConfig {
@@ -19,9 +19,9 @@ public class ClientConfig {
             .comment("Show detailed tooltips")
             .define("showDetailedTooltips", true);
 
-    private static final ModConfigSpec.EnumValue<DyeColor> DEFAULT_PANEL_COLOR = BUILDER
+    private static final ModConfigSpec.EnumValue<GroupColor> DEFAULT_PANEL_COLOR = BUILDER
             .comment("Color of undyed panels")
-            .defineEnum("defaultPanelColor", DyeColor.BLUE);
+            .defineEnum("defaultPanelColor", GroupColor.BLUE);
 
     public static final ModConfigSpec SPEC = BUILDER.build();
 
@@ -34,7 +34,7 @@ public class ClientConfig {
     public static boolean showDetailedTooltips() {
         return SHOW_DETAILED_TOOLTIPS.get();
     }
-    public static DyeColor defaultPanelColor() {
+    public static GroupColor defaultPanelColor() {
         return DEFAULT_PANEL_COLOR.get();
     }
 }
