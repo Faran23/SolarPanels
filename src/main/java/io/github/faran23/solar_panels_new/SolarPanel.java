@@ -1,8 +1,11 @@
 package io.github.faran23.solar_panels_new;
 
+import com.mojang.logging.LogUtils;
 import io.github.faran23.solar_panels_new.config.ClientConfig;
 import io.github.faran23.solar_panels_new.config.ServerConfig;
+import io.github.faran23.solar_panels_new.upgrade.PanelStats;
 import io.github.faran23.solar_panels_new.upgrade.PanelUpgrades;
+import io.github.faran23.solar_panels_new.util.Tooltips;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -15,6 +18,8 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
