@@ -28,7 +28,7 @@ public class SolarPanelBlockEntity extends BlockEntity {
     }
 
     public void tickServer() {
-        BlockState state = getBlockState()
+        BlockState state = SolarPanelBlock.connect(level, worldPosition, getBlockState())
                 .setValue(SolarPanelBlock.POWERED, factor() > 0)
                 .setValue(SolarPanelBlock.LENS, upgrades.lens());
         if (state != getBlockState()) {

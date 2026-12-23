@@ -25,7 +25,16 @@ public class ModModels extends ModelProvider {
                 .with(BlockModelGenerators.condition(SolarPanelBlock.POWERED, false),
                         BlockModelGenerators.plainVariant(model("solar_panel_off")))
                 .with(BlockModelGenerators.condition(SolarPanelBlock.LENS, true),
-                        BlockModelGenerators.plainVariant(model("solar_panel_lens"))));
+                        BlockModelGenerators.plainVariant(model("solar_panel_lens")))
+                .with(BlockModelGenerators.condition(SolarPanelBlock.NORTH, false),
+                        BlockModelGenerators.plainVariant(model("solar_panel_border")))
+                .with(BlockModelGenerators.condition(SolarPanelBlock.SOUTH, false),
+                        BlockModelGenerators.plainVariant(model("solar_panel_border")).with(BlockModelGenerators.Y_ROT_180))
+                .with(BlockModelGenerators.condition(SolarPanelBlock.WEST, false),
+                        BlockModelGenerators.plainVariant(model("solar_panel_border_side")))
+                .with(BlockModelGenerators.condition(SolarPanelBlock.EAST, false),
+                        BlockModelGenerators.plainVariant(model("solar_panel_border_side")).with(BlockModelGenerators.Y_ROT_180))
+        );
 
         blockModels.registerSimpleItemModel(panel, model("solar_panel_on"));
     }

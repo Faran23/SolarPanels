@@ -1,0 +1,13 @@
+{
+  "textures": {
+    "metal": "solar_panels:block/solar_panel_bottom_side",
+    "particle": "solar_panels:block/solar_panel_bottom_side"
+  },
+  "elements": [
+    {
+      "from": [0, 1.025, 0],
+      "to": [1, 1.025, 16],
+      "faces": { "up": { "uv": [0, 7, 0.5, 14], "texture": "#metal" } }
+    }
+  ]
+}
