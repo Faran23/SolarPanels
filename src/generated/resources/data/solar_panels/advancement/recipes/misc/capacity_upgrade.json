@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_panel": {
+      "conditions": {
+        "items": [
+          {
+            "items": "solar_panels:solar_panel"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "solar_panels:capacity_upgrade"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_panel"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "solar_panels:capacity_upgrade"
+    ]
+  }
+}

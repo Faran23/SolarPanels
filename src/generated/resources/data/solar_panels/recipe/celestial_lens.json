@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "A": "minecraft:amethyst_shard",
+    "D": "minecraft:diamond",
+    "G": "minecraft:glass"
+  },
+  "pattern": [
+    "AGA",
+    "GDG",
+    "AGA"
+  ],
+  "result": {
+    "id": "solar_panels:celestial_lens"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "G": "minecraft:glowstone_dust",
+    "O": "minecraft:gold_ingot",
+    "R": "minecraft:redstone"
+  },
+  "pattern": [
+    "RGR",
+    "GOG",
+    "RGR"
+  ],
+  "result": {
+    "id": "solar_panels:efficiency_upgrade"
+  }
+}

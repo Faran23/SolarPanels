@@ -6,6 +6,8 @@ import io.github.faran23.solar_panels_new.config.ServerConfig;
 import io.github.faran23.solar_panels_new.panel.SolarPanelBlock;
 import io.github.faran23.solar_panels_new.panel.SolarPanelBlockEntity;
 import io.github.faran23.solar_panels_new.upgrade.PanelUpgrades;
+import io.github.faran23.solar_panels_new.upgrade.UpgradeItem;
+import io.github.faran23.solar_panels_new.upgrade.UpgradeType;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -59,6 +61,19 @@ public class SolarPanel {
             BLOCK_ENTITIES.register("solar_panel",
                     () -> new BlockEntityType<>(SolarPanelBlockEntity::new, SOLAR_PANEL.get()));
 
+    // items
+    // upgrades
+    public static final DeferredItem<UpgradeItem> EFFICIENCY_UPGRADE = upgrade("efficiency_upgrade", UpgradeType.EFFICIENCY, false);
+    public static final DeferredItem<UpgradeItem> CAPACITY_UPGRADE = upgrade("capacity_upgrade", UpgradeType.CAPACITY, false);
+    public static final DeferredItem<UpgradeItem> CELESTIAL_LENS = upgrade("celestial_lens", UpgradeType.LENS, false);
+    public static final DeferredItem<UpgradeItem> GROUP_EFFICIENCY_UPGRADE = upgrade("group_efficiency_upgrade", UpgradeType.EFFICIENCY, true);
+    public static final DeferredItem<UpgradeItem> GROUP_CAPACITY_UPGRADE = upgrade("group_capacity_upgrade", UpgradeType.CAPACITY, true);
+    public static final DeferredItem<UpgradeItem> GROUP_CELESTIAL_LENS = upgrade("group_celestial_lens", UpgradeType.LENS, true);
+
+    private static DeferredItem<UpgradeItem> upgrade(String name, UpgradeType type, boolean group) {
+        return ITEMS.registerItem(name, properties -> new UpgradeItem(properties, type, group));
+    }
+    
     // components
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<PanelUpgrades>> UPGRADES =
             COMPONENTS.registerComponentType("installed_upgrades", builder -> builder
@@ -70,7 +85,7 @@ public class SolarPanel {
             COMPONENTS.registerComponentType("stored_energy", builder -> builder
                     .persistent(Codec.intRange(0, Integer.MAX_VALUE))
                     .networkSynchronized(ByteBufCodecs.VAR_INT));
-
+    
     public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MODID);
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> CREATIVE_TAB = CREATIVE_MODE_TABS.register("solar_panels", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.solar_panels"))
@@ -78,6 +93,12 @@ public class SolarPanel {
             .icon(() -> new ItemStack(SOLAR_PANEL_ITEM.get()))
             .displayItems((parameters, output) -> {
                 output.accept(SOLAR_PANEL_ITEM.get());
+                output.accept(EFFICIENCY_UPGRADE.get());
+                output.accept(CAPACITY_UPGRADE.get());
+                output.accept(CELESTIAL_LENS.get());
+                output.accept(GROUP_EFFICIENCY_UPGRADE.get());
+                output.accept(GROUP_CAPACITY_UPGRADE.get());
+                output.accept(GROUP_CELESTIAL_LENS.get());
             }).build());
 
     public SolarPanel(IEventBus modEventBus, ModContainer modContainer) {

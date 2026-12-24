@@ -45,6 +45,20 @@ public class ModLangProvider extends LanguageProvider {
         add("tooltip.solar_panels.lens", "☾ Works at night and in rain");
         add("tooltip.solar_panels.no_lens", "Daytime only · %s%% in rain");
         add("tooltip.solar_panels.upgrades_header", "Upgrades:");
+
+        add(SolarPanel.EFFICIENCY_UPGRADE.get(), "Efficiency Upgrade");
+        add(SolarPanel.CAPACITY_UPGRADE.get(), "Capacity Upgrade");
+        add(SolarPanel.CELESTIAL_LENS.get(), "Celestial Lens");
+        add(SolarPanel.GROUP_EFFICIENCY_UPGRADE.get(), "Group Efficiency Upgrade");
+        add(SolarPanel.GROUP_CAPACITY_UPGRADE.get(), "Group Capacity Upgrade");
+        add(SolarPanel.GROUP_CELESTIAL_LENS.get(), "Group Celestial Lens");
+
+        add("message.solar_panels.lens_disabled", "Celestial Lenses are disabled");
+        add("message.solar_panels.group_disabled", "Group upgrades are disabled");
+        add("message.solar_panels.has_lens", "This panel already has a lens");
+        add("message.solar_panels.has_lens.group", "Every panel in this group already has a lens");
+        add("message.solar_panels.at_limit", "This panel is at the upgrade limit");
+        add("message.solar_panels.at_limit.group", "Every panel in this group is at the upgrade limit");
     }
 
     private void config(String key, String name) {
