@@ -110,4 +110,18 @@ public class SolarPanelBlock extends Block implements EntityBlock {
         }
         return state;
     }
+
+    // TESTING
+//    @Override
+//    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+//        EnergyHandler energy = level.getCapability(Capabilities.Energy.BLOCK, pos, Direction.UP);
+//        if (!level.isClientSide() && energy != null) {
+//            try (Transaction transaction = Transaction.openRoot()) {
+//                int taken = energy.extract(2400, transaction);
+//                transaction.commit();
+//                LogUtils.getLogger().info("TOOK {}, {} of {} left", taken, energy.getAmountAsInt(), energy.getCapacityAsInt());
+//            }
+//        }
+//        return InteractionResult.SUCCESS;
+//    }
 }

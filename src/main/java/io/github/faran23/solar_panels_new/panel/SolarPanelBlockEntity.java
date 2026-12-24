@@ -2,9 +2,12 @@ package io.github.faran23.solar_panels_new.panel;
 
 import io.github.faran23.solar_panels_new.SolarPanel;
 import io.github.faran23.solar_panels_new.config.ServerConfig;
+import io.github.faran23.solar_panels_new.group.PanelGroup;
+import io.github.faran23.solar_panels_new.group.PanelGroups;
 import io.github.faran23.solar_panels_new.upgrade.PanelStats;
 import io.github.faran23.solar_panels_new.upgrade.PanelUpgrades;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.util.Mth;
@@ -14,14 +17,30 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.transfer.energy.EnergyHandler;
+import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 public class SolarPanelBlockEntity extends BlockEntity {
     private String oldColor = "";
-
-    public enum Status { GENERATING, NIGHT, RAIN, NO_SKY, FULL }
-
+    private PanelGroup group;
+    private long generatedTime = -1;
     private int energy;
     private PanelUpgrades upgrades = PanelUpgrades.EMPTY;
+
+    // Remembers the energy so that a cancelled transfer can restore it
+    private final SnapshotJournal<Integer> journal = new SnapshotJournal<>() {
+        @Override
+        protected Integer createSnapshot() {
+            return energy;
+        }
+
+        @Override
+        protected void revertToSnapshot(Integer snapshot) {
+            setEnergy(snapshot);
+        }
+    };
+
+    public enum Status { GENERATING, NIGHT, RAIN, NO_SKY, FULL }
 
     public SolarPanelBlockEntity(BlockPos pos, BlockState state) {
         super(SolarPanel.SOLAR_PANEL_BE.get(), pos, state);
@@ -35,10 +54,9 @@ public class SolarPanelBlockEntity extends BlockEntity {
             level.setBlockAndUpdate(worldPosition, state);
         }
 
-        int stored = (int) Math.min((long) energy + currentOutput(), getCapacity());
-        if (stored != energy) {
-            energy = stored;
-            setChanged();
+        long time = level.getGameTime();
+        if (generatedTime != time) {
+            getGroup().generate(time);
         }
     }
 
@@ -181,5 +199,57 @@ public class SolarPanelBlockEntity extends BlockEntity {
 
     public EnergyHandler getEnergyHandler() {
         return energyHandler;
+    }
+
+    public int takeOutput(long time) {
+        if (generatedTime == time) {
+            return 0;
+        }
+        generatedTime = time;
+        return currentOutput();
+    }
+
+    public void setEnergy(int value, TransactionContext transaction) {
+        if (value == energy) {
+            return;
+        }
+        if (transaction != null) {
+            journal.updateSnapshots(transaction);
+        }
+        setEnergy(value);
+    }
+
+    public PanelGroup getGroup() {
+        return group != null ? group : PanelGroups.groupAt(level, worldPosition);
+    }
+
+    public void setGroup(PanelGroup value) {
+        group = value;
+    }
+
+    private void invalidateGroup() {
+        if (group != null) {
+            group.invalidate();
+        }
+    }
+
+    // Also runs when a chunk loads
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        invalidateGroup();
+        for (Direction direction : Direction.Plane.HORIZONTAL) {
+            BlockPos neighbor = worldPosition.relative(direction);
+            if (level.isLoaded(neighbor) && level.getBlockEntity(neighbor) instanceof SolarPanelBlockEntity panel) {
+                panel.invalidateGroup();
+            }
+        }
+    }
+
+    // Runs on breaking and on chunk unload
+    @Override
+    public void setRemoved() {
+        super.setRemoved();
+        invalidateGroup();
     }
 }
