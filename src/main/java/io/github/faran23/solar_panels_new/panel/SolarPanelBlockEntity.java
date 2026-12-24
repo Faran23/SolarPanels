@@ -10,15 +10,22 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
+import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.transfer.energy.EnergyHandler;
+import net.neoforged.neoforge.transfer.energy.EnergyHandlerUtil;
 import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
+
+import java.util.EnumMap;
+import java.util.Map;
 
 public class SolarPanelBlockEntity extends BlockEntity {
     private String oldColor = "";
@@ -26,6 +33,8 @@ public class SolarPanelBlockEntity extends BlockEntity {
     private long generatedTime = -1;
     private int energy;
     private PanelUpgrades upgrades = PanelUpgrades.EMPTY;
+
+    private final Map<Direction, BlockCapabilityCache<EnergyHandler, Direction>> neighbors = new EnumMap<>(Direction.class);
 
     // Remembers the energy so that a cancelled transfer can restore it
     private final SnapshotJournal<Integer> journal = new SnapshotJournal<>() {
@@ -57,6 +66,10 @@ public class SolarPanelBlockEntity extends BlockEntity {
         long time = level.getGameTime();
         if (generatedTime != time) {
             getGroup().generate(time);
+        }
+
+        if (level instanceof ServerLevel serverLevel) {
+            pushEnergy(serverLevel);
         }
     }
 
@@ -251,5 +264,23 @@ public class SolarPanelBlockEntity extends BlockEntity {
     public void setRemoved() {
         super.setRemoved();
         invalidateGroup();
+    }
+
+    private void pushEnergy(ServerLevel serverLevel) {
+        int limit = (int) Math.min(Math.max(ServerConfig.baseOutput(), 2L * fullSunOutput()), Integer.MAX_VALUE);
+
+        for (Direction direction : Direction.values()) {
+            EnergyHandler target = neighbor(serverLevel, direction).getCapability();
+            // Other panels are skipped
+            if (target != null && !(target instanceof PanelEnergyHandler)) {
+                EnergyHandlerUtil.move(energyHandler, target, limit, null);
+            }
+        }
+    }
+
+    private BlockCapabilityCache<EnergyHandler, Direction> neighbor(ServerLevel serverLevel, Direction direction) {
+        return neighbors.computeIfAbsent(direction, side -> BlockCapabilityCache.create(
+                Capabilities.Energy.BLOCK, serverLevel, worldPosition.relative(side), side.getOpposite(),
+                () -> !isRemoved(), () -> {}));
     }
 }

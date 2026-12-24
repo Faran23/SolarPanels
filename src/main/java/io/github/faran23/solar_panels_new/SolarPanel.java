@@ -1,19 +1,19 @@
 package io.github.faran23.solar_panels_new;
 
-import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import io.github.faran23.solar_panels_new.config.ClientConfig;
 import io.github.faran23.solar_panels_new.config.ServerConfig;
 import io.github.faran23.solar_panels_new.panel.SolarPanelBlock;
 import io.github.faran23.solar_panels_new.panel.SolarPanelBlockEntity;
-import io.github.faran23.solar_panels_new.upgrade.PanelStats;
 import io.github.faran23.solar_panels_new.upgrade.PanelUpgrades;
-import io.github.faran23.solar_panels_new.util.Tooltips;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.world.item.*;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.material.PushReaction;
@@ -23,8 +23,6 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -95,5 +93,6 @@ public class SolarPanel {
         modEventBus.addListener((RegisterCapabilitiesEvent event) ->
                 event.registerBlockEntity(Capabilities.Energy.BLOCK, SOLAR_PANEL_BE.get(),
                         (panel, side) -> panel.getEnergyHandler()));
+
     }
 }

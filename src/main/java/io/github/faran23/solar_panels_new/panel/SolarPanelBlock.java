@@ -1,11 +1,10 @@
 package io.github.faran23.solar_panels_new.panel;
 
-import com.mojang.logging.LogUtils;
+import io.github.faran23.solar_panels_new.config.ServerConfig;
+import io.github.faran23.solar_panels_new.group.PanelGroups;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -20,12 +19,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
-import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.transfer.energy.EnergyHandler;
-import net.neoforged.neoforge.transfer.transaction.Transaction;
+
+import java.util.HashSet;
+import java.util.Set;
 
 public class SolarPanelBlock extends Block implements EntityBlock {
     public static final BooleanProperty LENS = BooleanProperty.create("lens");
@@ -98,7 +96,26 @@ public class SolarPanelBlock extends Block implements EntityBlock {
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return connect(context.getLevel(), context.getClickedPos(), defaultBlockState());
+        Level level = context.getLevel();
+        BlockPos pos = context.getClickedPos();
+        // check against max group size
+        if (exceedsGroupLimit(level, pos)) {
+            return null;
+        }
+        return connect(level, pos, defaultBlockState());
+    }
+
+    private static boolean exceedsGroupLimit(Level level, BlockPos pos) {
+        int limit = ServerConfig.maxGroupSize();
+        Set<BlockPos> others = new HashSet<>();
+        for (Direction direction : Direction.Plane.HORIZONTAL) {
+            BlockPos neighbor = pos.relative(direction);
+            // two sides can lead to the same group, so don't count twice
+            if (!others.contains(neighbor)) {
+                others.addAll(PanelGroups.collect(level, neighbor, limit));
+            }
+        }
+        return others.size() + 1 > limit;
     }
 
     @Override
@@ -111,17 +128,4 @@ public class SolarPanelBlock extends Block implements EntityBlock {
         return state;
     }
 
-    // TESTING
-//    @Override
-//    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-//        EnergyHandler energy = level.getCapability(Capabilities.Energy.BLOCK, pos, Direction.UP);
-//        if (!level.isClientSide() && energy != null) {
-//            try (Transaction transaction = Transaction.openRoot()) {
-//                int taken = energy.extract(2400, transaction);
-//                transaction.commit();
-//                LogUtils.getLogger().info("TOOK {}, {} of {} left", taken, energy.getAmountAsInt(), energy.getCapacityAsInt());
-//            }
-//        }
-//        return InteractionResult.SUCCESS;
-//    }
 }

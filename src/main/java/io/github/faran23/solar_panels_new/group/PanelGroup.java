@@ -41,9 +41,8 @@ public class PanelGroup {
         for (SolarPanelBlockEntity panel : panels) {
             added += panel.takeOutput(time);
         }
-        if (added > 0) {
-            spread(Math.min(stored() + added, capacity()), null);
-        }
+        // Runs even with nothing added, to even out newly placed or merged panels
+        spread(Math.min(stored() + added, capacity()), null);
     }
 
     public int extract(int amount, TransactionContext transaction) {
