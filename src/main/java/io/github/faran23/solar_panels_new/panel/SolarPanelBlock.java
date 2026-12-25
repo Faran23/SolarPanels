@@ -1,10 +1,22 @@
 package io.github.faran23.solar_panels_new.panel;
 
+import io.github.faran23.solar_panels_new.SolarPanel;
 import io.github.faran23.solar_panels_new.config.ServerConfig;
+import io.github.faran23.solar_panels_new.group.PanelGroup;
 import io.github.faran23.solar_panels_new.group.PanelGroups;
+import io.github.faran23.solar_panels_new.upgrade.PanelUpgrades;
+import io.github.faran23.solar_panels_new.upgrade.UpgradeType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Prediction;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -19,6 +31,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -126,6 +139,43 @@ public class SolarPanelBlock extends Block implements EntityBlock {
             return state.setValue(side(direction), neighborState.is(this));
         }
         return state;
+    }
+
+    // Sneak + right-click empty-handed takes one upgrade back
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (!player.isSecondaryUseActive() || !player.getMainHandItem().isEmpty()
+                || !(level.getBlockEntity(pos) instanceof SolarPanelBlockEntity panel)) {
+            return InteractionResult.PASS;
+        }
+        // Only the server knows what the panel holds
+        if (level.isClientSide()) {
+            return InteractionResult.SUCCESS;
+        }
+
+        PanelUpgrades upgrades = panel.getUpgrades();
+        UpgradeType type = upgrades.nextRemovable();
+        if (type == null) {
+            if (!upgrades.equals(PanelUpgrades.EMPTY)) {
+                player.sendOverlayMessage(Component.translatable("message.solar_panels.group_permanent"));
+            }
+            return InteractionResult.PASS;
+        }
+
+        PanelGroup group = panel.getGroup();
+        long stored = group.stored();
+        panel.setUpgrades(upgrades.without(type));
+        group.redistribute(stored);
+
+        Item item = switch (type) {
+            case EFFICIENCY -> SolarPanel.EFFICIENCY_UPGRADE.get();
+            case CAPACITY -> SolarPanel.CAPACITY_UPGRADE.get();
+            case LENS -> SolarPanel.CELESTIAL_LENS.get();
+        };
+        // Drops it if the inventory is full
+        player.getInventory().placeItemBackInInventory(new ItemStack(item), Prediction.SERVER_ONLY);
+        level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 1.0F, 1.0F);
+        return InteractionResult.SUCCESS_SERVER;
     }
 
 }

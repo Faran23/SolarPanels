@@ -10,6 +10,7 @@
   "message.solar_panels.at_limit": "This panel is at the upgrade limit",
   "message.solar_panels.at_limit.group": "Every panel in this group is at the upgrade limit",
   "message.solar_panels.group_disabled": "Group upgrades are disabled",
+  "message.solar_panels.group_permanent": "Upgrades from group items can't be removed",
   "message.solar_panels.has_lens": "This panel already has a lens",
   "message.solar_panels.has_lens.group": "Every panel in this group already has a lens",
   "message.solar_panels.lens_disabled": "Celestial Lenses are disabled",
@@ -36,10 +37,17 @@
   "solar_panels.configuration.title": "Solar Panel Settings",
   "tooltip.solar_panels.capacity": "Capacity: %s",
   "tooltip.solar_panels.capacity_upgrades": "Capacity ×%s",
+  "tooltip.solar_panels.effect.capacity": "+%s capacity",
+  "tooltip.solar_panels.effect.efficiency": "+%s generation",
+  "tooltip.solar_panels.effect.group": "Every panel in a group",
   "tooltip.solar_panels.efficiency_upgrades": "Efficiency ×%s",
   "tooltip.solar_panels.lens": "☾ Works at night and in rain",
   "tooltip.solar_panels.no_lens": "Daytime only · %s%% in rain",
   "tooltip.solar_panels.output": "Output: %s",
   "tooltip.solar_panels.shift": "Hold [Shift] for details",
-  "tooltip.solar_panels.upgrades_header": "Upgrades:"
+  "tooltip.solar_panels.upgrades_header": "Upgrades:",
+  "tooltip.solar_panels.use": "Right-click a panel to apply",
+  "tooltip.solar_panels.use.permanent": "Can't be removed once applied",
+  "tooltip.solar_panels.use.remove": "Sneak + right-click empty-handed to take one back",
+  "tooltip.solar_panels.use.spread": "Sneak + right-click: one per panel in a group"
 }

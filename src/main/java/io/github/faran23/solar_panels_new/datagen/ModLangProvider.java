@@ -59,6 +59,16 @@ public class ModLangProvider extends LanguageProvider {
         add("message.solar_panels.has_lens.group", "Every panel in this group already has a lens");
         add("message.solar_panels.at_limit", "This panel is at the upgrade limit");
         add("message.solar_panels.at_limit.group", "Every panel in this group is at the upgrade limit");
+
+        add("tooltip.solar_panels.effect.efficiency", "+%s generation");
+        add("tooltip.solar_panels.effect.capacity", "+%s capacity");
+        add("tooltip.solar_panels.effect.group", "Every panel in a group");
+        add("tooltip.solar_panels.use", "Right-click a panel to apply");
+        add("tooltip.solar_panels.use.spread", "Sneak + right-click: one per panel in a group");
+
+        add("tooltip.solar_panels.use.permanent", "Can't be removed once applied");
+        add("tooltip.solar_panels.use.remove", "Sneak + right-click empty-handed to take one back");
+        add("message.solar_panels.group_permanent", "Upgrades from group items can't be removed");
     }
 
     private void config(String key, String name) {

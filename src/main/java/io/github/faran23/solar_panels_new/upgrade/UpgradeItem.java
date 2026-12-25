@@ -67,7 +67,7 @@ public class UpgradeItem extends Item {
             }
             PanelUpgrades upgrades = panel.getUpgrades();
             if (upgrades.canAdd(upgradeType)) {
-                panel.setUpgrades(upgrades.with(upgradeType));
+                panel.setUpgrades(upgrades.with(upgradeType, upgradesGroup));
                 upgraded++;
             }
         }

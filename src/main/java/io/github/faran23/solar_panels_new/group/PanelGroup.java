@@ -81,4 +81,8 @@ public class PanelGroup {
             panels.get(i).setEnergy(shares[i], transaction);
         }
     }
+
+    public void redistribute(long total) {
+        spread(Math.min(total, capacity()), null);
+    }
 }
