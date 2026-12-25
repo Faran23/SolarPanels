@@ -1,6 +1,11 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "solar_panels:block/solar_panel_on"
+    "model": "solar_panels:block/solar_panel_on",
+    "tints": [
+      {
+        "type": "solar_panels:panel_color"
+      }
+    ]
   }
 }

@@ -1,6 +1,7 @@
 package io.github.faran23.solar_panels_new.datagen;
 
 import io.github.faran23.solar_panels_new.SolarPanel;
+import io.github.faran23.solar_panels_new.color.client.PanelItemTint;
 import io.github.faran23.solar_panels_new.panel.SolarPanelBlock;
 import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.ItemModelGenerators;
@@ -40,7 +41,7 @@ public class ModModels extends ModelProvider {
                         BlockModelGenerators.plainVariant(model("solar_panel_border_side")).with(BlockModelGenerators.Y_ROT_180))
         );
 
-        blockModels.registerSimpleItemModel(panel, model("solar_panel_on"));
+        blockModels.registerSimpleTintedItemModel(panel, model("solar_panel_on"), new PanelItemTint());
 
         for (Item item : List.of(
                 SolarPanel.EFFICIENCY_UPGRADE.get(), SolarPanel.CAPACITY_UPGRADE.get(), SolarPanel.CELESTIAL_LENS.get(),

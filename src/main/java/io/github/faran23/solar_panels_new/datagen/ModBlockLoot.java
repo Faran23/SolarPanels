@@ -32,6 +32,10 @@ public class ModBlockLoot extends BlockLootSubProvider {
                 .add(LootItem.lootTableItem(panel)
                         .apply(CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY)
                                 .include(SolarPanel.UPGRADES.get())
-                                .include(SolarPanel.STORED_ENERGY.get()))))));
+                                .include(SolarPanel.STORED_ENERGY.get())
+                                .include(SolarPanel.GROUP_COLOR.get())
+                        )
+                )
+        )));
     }
 }

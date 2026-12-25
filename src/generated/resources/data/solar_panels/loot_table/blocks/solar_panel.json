@@ -12,7 +12,8 @@
             "type": "minecraft:copy_components",
             "include": [
               "solar_panels:installed_upgrades",
-              "solar_panels:stored_energy"
+              "solar_panels:stored_energy",
+              "solar_panels:group_color"
             ],
             "source": "block_entity"
           },

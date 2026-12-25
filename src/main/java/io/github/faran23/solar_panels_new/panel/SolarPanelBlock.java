@@ -1,6 +1,7 @@
 package io.github.faran23.solar_panels_new.panel;
 
 import io.github.faran23.solar_panels_new.SolarPanel;
+import io.github.faran23.solar_panels_new.color.PanelColors;
 import io.github.faran23.solar_panels_new.config.ServerConfig;
 import io.github.faran23.solar_panels_new.group.PanelGroup;
 import io.github.faran23.solar_panels_new.group.PanelGroups;
@@ -14,6 +15,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Prediction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -178,4 +180,11 @@ public class SolarPanelBlock extends Block implements EntityBlock {
         return InteractionResult.SUCCESS_SERVER;
     }
 
+    @Override
+    public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
+        super.setPlacedBy(level, pos, state, placer, stack);
+        if (!level.isClientSide()) {
+            PanelColors.onPlaced(level, pos);
+        }
+    }
 }

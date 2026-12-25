@@ -37,6 +37,8 @@
   "solar_panels.configuration.title": "Solar Panel Settings",
   "tooltip.solar_panels.capacity": "Capacity: %s",
   "tooltip.solar_panels.capacity_upgrades": "Capacity ×%s",
+  "tooltip.solar_panels.color": "Color: %s",
+  "tooltip.solar_panels.color_default": "Default",
   "tooltip.solar_panels.effect.capacity": "+%s capacity",
   "tooltip.solar_panels.effect.efficiency": "+%s generation",
   "tooltip.solar_panels.effect.group": "Every panel in a group",

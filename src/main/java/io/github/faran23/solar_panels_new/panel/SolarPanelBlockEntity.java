@@ -8,11 +8,18 @@ import io.github.faran23.solar_panels_new.upgrade.PanelStats;
 import io.github.faran23.solar_panels_new.upgrade.PanelUpgrades;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.attribute.EnvironmentAttributes;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
@@ -28,7 +35,8 @@ import java.util.EnumMap;
 import java.util.Map;
 
 public class SolarPanelBlockEntity extends BlockEntity {
-    private String oldColor = "";
+
+    private DyeColor color;
     private PanelGroup group;
     private long generatedTime = -1;
     private int energy;
@@ -157,21 +165,28 @@ public class SolarPanelBlockEntity extends BlockEntity {
         super.saveAdditional(output);
         output.putInt("energy", energy);
         output.store("upgrades", PanelUpgrades.CODEC, upgrades);
-        if (!oldColor.isEmpty()) {
-            output.putString("old_color", oldColor);
+        if (color != null) {
+            output.store("group_color", DyeColor.CODEC, color);
         }
     }
 
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
+        DyeColor before = color;
         if (input.getInt("Gen").isPresent()) {
             loadOldPanel(input);
-            return;
+        } else {
+            energy = input.getIntOr("energy", 0);
+            upgrades = input.read("upgrades", PanelUpgrades.CODEC).orElse(PanelUpgrades.EMPTY);
+
+            color = input.read("group_color", DyeColor.CODEC)
+                    .orElse(fromOldColor(input.getStringOr("old_color", "")));
         }
-        energy = input.getIntOr("energy", 0);
-        upgrades = input.read("upgrades", PanelUpgrades.CODEC).orElse(PanelUpgrades.EMPTY);
-        oldColor = input.getStringOr("old_color", "");
+
+        if (color != before && level != null && level.isClientSide()) {
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+        }
     }
 
     // Old mod compat
@@ -180,7 +195,7 @@ public class SolarPanelBlockEntity extends BlockEntity {
         int capacity = Math.max(0, (input.getIntOr("Capacity", 10000) - 10000) / 10000);
         upgrades = new PanelUpgrades(efficiency, capacity, false);
         energy = Math.clamp(input.getIntOr("Energy", 0), 0, getCapacity());
-        oldColor = input.getStringOr("Color", "");
+        color = fromOldColor(input.getStringOr("Color", ""));
     }
 
     @Override
@@ -188,6 +203,7 @@ public class SolarPanelBlockEntity extends BlockEntity {
         super.applyImplicitComponents(components);
         upgrades = components.getOrDefault(SolarPanel.UPGRADES.get(), PanelUpgrades.EMPTY);
         energy = Math.min(components.getOrDefault(SolarPanel.STORED_ENERGY.get(), 0), getCapacity());
+        color = components.get(SolarPanel.GROUP_COLOR.get());
     }
 
     @Override
@@ -200,12 +216,16 @@ public class SolarPanelBlockEntity extends BlockEntity {
         if (energy > 0) {
             builder.set(SolarPanel.STORED_ENERGY.get(), energy);
         }
+        if (color != null) {
+            builder.set(SolarPanel.GROUP_COLOR.get(), color);
+        }
     }
 
     @Override
     public void removeComponentsFromTag(ValueOutput output) {
         output.discard("upgrades");
         output.discard("energy");
+        output.discard("group_color");
     }
 
     private final EnergyHandler energyHandler = new PanelEnergyHandler(this);
@@ -282,5 +302,33 @@ public class SolarPanelBlockEntity extends BlockEntity {
         return neighbors.computeIfAbsent(direction, side -> BlockCapabilityCache.create(
                 Capabilities.Energy.BLOCK, serverLevel, worldPosition.relative(side), side.getOpposite(),
                 () -> !isRemoved(), () -> {}));
+    }
+
+    public DyeColor getColor() {
+        return color;
+    }
+
+    private static DyeColor fromOldColor(String name) {
+        return name.equals("blue") ? null : DyeColor.byName(name, null);
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        return saveWithoutMetadata(registries);
+    }
+
+    @Override
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    public boolean setColor(DyeColor value) {
+        if (color == value) {
+            return false;
+        }
+        color = value;
+        setChanged();
+        level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+        return true;
     }
 }

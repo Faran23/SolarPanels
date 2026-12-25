@@ -15,12 +15,17 @@ import java.util.Set;
 public class PanelGroups {
 
     public static List<BlockPos> collect(Level level, BlockPos start, int limit) {
+        return collect(level, start, limit, null);
+    }
+
+    public static List<BlockPos> collect(Level level, BlockPos start, int limit, BlockPos skip) {
         List<BlockPos> found = new ArrayList<>();
         if (!isPanel(level, start)) {
             return found;
         }
 
         Set<BlockPos> seen = new HashSet<>();
+        seen.add(skip);
         found.add(start.immutable());
         seen.add(start.immutable());
 

@@ -1,6 +1,7 @@
 package io.github.faran23.solar_panels_new;
 
 import com.mojang.serialization.Codec;
+import io.github.faran23.solar_panels_new.color.PanelColors;
 import io.github.faran23.solar_panels_new.config.ClientConfig;
 import io.github.faran23.solar_panels_new.config.ServerConfig;
 import io.github.faran23.solar_panels_new.panel.SolarPanelBlock;
@@ -12,10 +13,7 @@ import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.CreativeModeTab;
-import net.minecraft.world.item.CreativeModeTabs;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.*;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.material.PushReaction;
@@ -25,6 +23,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -85,7 +84,13 @@ public class SolarPanel {
             COMPONENTS.registerComponentType("stored_energy", builder -> builder
                     .persistent(Codec.intRange(0, Integer.MAX_VALUE))
                     .networkSynchronized(ByteBufCodecs.VAR_INT));
-    
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<DyeColor>> GROUP_COLOR =
+            COMPONENTS.registerComponentType("group_color", builder -> builder
+                    .persistent(DyeColor.CODEC)
+                    .networkSynchronized(DyeColor.STREAM_CODEC));
+
+    // creative
     public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MODID);
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> CREATIVE_TAB = CREATIVE_MODE_TABS.register("solar_panels", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.solar_panels"))
@@ -114,6 +119,8 @@ public class SolarPanel {
         modEventBus.addListener((RegisterCapabilitiesEvent event) ->
                 event.registerBlockEntity(Capabilities.Energy.BLOCK, SOLAR_PANEL_BE.get(),
                         (panel, side) -> panel.getEnergyHandler()));
+
+        NeoForge.EVENT_BUS.addListener(PanelColors::onUseItemOnBlock);
 
     }
 }

@@ -69,6 +69,9 @@ public class ModLangProvider extends LanguageProvider {
         add("tooltip.solar_panels.use.permanent", "Can't be removed once applied");
         add("tooltip.solar_panels.use.remove", "Sneak + right-click empty-handed to take one back");
         add("message.solar_panels.group_permanent", "Upgrades from group items can't be removed");
+
+        add("tooltip.solar_panels.color", "Color: %s");
+        add("tooltip.solar_panels.color_default", "Default");
     }
 
     private void config(String key, String name) {

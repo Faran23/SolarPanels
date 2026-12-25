@@ -43,7 +43,11 @@ public enum GroupColor implements TranslatableEnum {
 
     @Override
     public Component getTranslatedName() {
+        int textColor = switch (this) {
+            case BLACK, GRAY -> 0xFFFFFF;
+            default -> rgb;
+        };
         return Component.translatable("color.minecraft." + dye().getName())
-                .withStyle(Style.EMPTY.withColor(rgb).withBold(true));
+                .withStyle(Style.EMPTY.withColor(textColor).withBold(true));
     }
 }

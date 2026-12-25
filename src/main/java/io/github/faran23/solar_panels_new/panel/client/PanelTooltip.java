@@ -1,6 +1,7 @@
 package io.github.faran23.solar_panels_new.panel.client;
 
 import io.github.faran23.solar_panels_new.SolarPanel;
+import io.github.faran23.solar_panels_new.color.GroupColor;
 import io.github.faran23.solar_panels_new.config.ClientConfig;
 import io.github.faran23.solar_panels_new.config.ServerConfig;
 import io.github.faran23.solar_panels_new.upgrade.PanelStats;
@@ -9,6 +10,7 @@ import io.github.faran23.solar_panels_new.util.Tooltips;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
@@ -40,6 +42,12 @@ public class PanelTooltip {
             String amounts = " " + Tooltips.formatFE(energy) + " / " + Tooltips.formatFE(capacity);
             lines.add(Component.empty().append(bar).append(value(amounts)));
             addDetails(lines, upgrades, output, capacity);
+
+            DyeColor dye = stack.get(SolarPanel.GROUP_COLOR.get());
+            Component color = dye == null
+                    ? Component.translatable("tooltip.solar_panels.color_default").withStyle(Tooltips.VALUE)
+                    : GroupColor.fromDye(dye).getTranslatedName();
+            lines.add(line("color", color));
         } else {
             lines.add(bar);
             if (details) {
