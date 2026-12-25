@@ -7,7 +7,7 @@
     {
       "from": [0, 1.025, 0],
       "to": [1, 1.025, 16],
-      "faces": { "up": { "uv": [0, 7, 0.5, 14], "texture": "#metal" } }
+      "faces": { "up": { "uv": [0, 7, 0.5, 14], "texture": "#metal", "tintindex": 0 } }
     }
   ]
 }
