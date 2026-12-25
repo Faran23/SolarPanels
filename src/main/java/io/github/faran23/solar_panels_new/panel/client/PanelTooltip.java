@@ -17,8 +17,9 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import java.util.ArrayList;
 import java.util.List;
 
+import static io.github.faran23.solar_panels_new.util.Tooltips.bar;
+
 public class PanelTooltip {
-    private static final int BAR_LENGTH = 40;
 
     public static void onTooltip(ItemTooltipEvent event) {
         ItemStack stack = event.getItemStack();
@@ -84,12 +85,6 @@ public class PanelTooltip {
 
     private static Component indented(Component line) {
         return Component.literal("  ").append(line);
-    }
-
-    private static Component bar(int energy, int capacity) {
-        int filled = capacity > 0 ? (int) ((long) energy * BAR_LENGTH / capacity) : 0;
-        return Component.literal("|".repeat(filled)).withStyle(ChatFormatting.GREEN)
-                .append(Component.literal("|".repeat(BAR_LENGTH - filled)).withStyle(Tooltips.HINT));
     }
 
     private static Component line(String key, Object... args) {

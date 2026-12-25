@@ -75,7 +75,14 @@ public class ModLangProvider extends LanguageProvider {
 
         add("message.solar_panels.joins_group", "Joins group: %s → %s panels");
 
-
+        add("config.jade.plugin_solar_panels.panel", "Solar Panel");
+        add("info.solar_panels.generating", "Generating %s");
+        add("info.solar_panels.rain", "Raining (%s%% output)");
+        add("info.solar_panels.night", "Night");
+        add("info.solar_panels.no_sky", "No view of the sky");
+        add("info.solar_panels.full", "Full");
+        add("info.solar_panels.energy", "Energy: %s");
+        add("info.solar_panels.group", "Group: %s panels");
     }
 
     private void config(String key, String name) {

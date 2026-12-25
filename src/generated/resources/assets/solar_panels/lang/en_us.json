@@ -1,5 +1,13 @@
 {
   "block.solar_panels.solar_panel": "Solar Panel",
+  "config.jade.plugin_solar_panels.panel": "Solar Panel",
+  "info.solar_panels.energy": "Energy: %s",
+  "info.solar_panels.full": "Full",
+  "info.solar_panels.generating": "Generating %s",
+  "info.solar_panels.group": "Group: %s panels",
+  "info.solar_panels.night": "Night",
+  "info.solar_panels.no_sky": "No view of the sky",
+  "info.solar_panels.rain": "Raining (%s%% output)",
   "item.solar_panels.capacity_upgrade": "Capacity Upgrade",
   "item.solar_panels.celestial_lens": "Celestial Lens",
   "item.solar_panels.efficiency_upgrade": "Efficiency Upgrade",
