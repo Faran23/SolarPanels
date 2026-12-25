@@ -76,7 +76,7 @@ public class UpgradeHandler {
         }
 
         stack.consume(upgraded, player);
-        level.playSound(null, pos, SoundEvents.SMITHING_TABLE_USE, SoundSource.BLOCKS, 1.0F, 1.0F);
+        level.playSound(null, pos, SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.BLOCKS, 1.0F, 1.0F);
         return InteractionResult.SUCCESS_SERVER;
     }
 
