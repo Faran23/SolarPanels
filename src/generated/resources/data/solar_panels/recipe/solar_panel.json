@@ -3,12 +3,11 @@
   "key": {
     "G": "minecraft:glass_pane",
     "I": "minecraft:iron_ingot",
-    "L": "minecraft:lapis_lazuli",
     "R": "minecraft:redstone"
   },
   "pattern": [
     "GGG",
-    "LRL",
+    "IRI",
     "III"
   ],
   "result": {

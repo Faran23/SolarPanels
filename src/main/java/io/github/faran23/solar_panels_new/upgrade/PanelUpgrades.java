@@ -6,84 +6,77 @@ import io.github.faran23.solar_panels_new.config.ServerConfig;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.item.Items;
 
-public record PanelUpgrades(int efficiency, int capacity, boolean lens,
-                            int groupEfficiency, int groupCapacity, boolean groupLens) {
-    public static final PanelUpgrades EMPTY = new PanelUpgrades(0, 0, false);
+import java.util.ArrayList;
+import java.util.List;
+
+// bonus values only come from old mod panels, which saved totals instead of counts
+public record PanelUpgrades(List<Integer> tiers, boolean glass,
+                            int bonusGeneration, int bonusTransfer, int bonusCapacity) {
+
+    public static final PanelUpgrades EMPTY = new PanelUpgrades(List.of(), false, 0, 0, 0);
 
     public static final Codec<PanelUpgrades> CODEC = RecordCodecBuilder.create(instance ->
             instance.group(
-                    Codec.intRange(0, Integer.MAX_VALUE).optionalFieldOf("efficiency", 0).forGetter(PanelUpgrades::efficiency),
-                    Codec.intRange(0, Integer.MAX_VALUE).optionalFieldOf("capacity", 0).forGetter(PanelUpgrades::capacity),
-                    Codec.BOOL.optionalFieldOf("lens", false).forGetter(PanelUpgrades::lens),
-                    Codec.intRange(0, Integer.MAX_VALUE).optionalFieldOf("group_efficiency", 0).forGetter(PanelUpgrades::groupEfficiency),
-                    Codec.intRange(0, Integer.MAX_VALUE).optionalFieldOf("group_capacity", 0).forGetter(PanelUpgrades::groupCapacity),
-                    Codec.BOOL.optionalFieldOf("group_lens", false).forGetter(PanelUpgrades::groupLens)
+                    Codec.intRange(0, Integer.MAX_VALUE).listOf().optionalFieldOf("tiers", List.of()).forGetter(PanelUpgrades::tiers),
+                    Codec.BOOL.optionalFieldOf("glass", false).forGetter(PanelUpgrades::glass),
+                    Codec.intRange(0, Integer.MAX_VALUE).optionalFieldOf("bonus_generation", 0).forGetter(PanelUpgrades::bonusGeneration),
+                    Codec.intRange(0, Integer.MAX_VALUE).optionalFieldOf("bonus_transfer", 0).forGetter(PanelUpgrades::bonusTransfer),
+                    Codec.intRange(0, Integer.MAX_VALUE).optionalFieldOf("bonus_capacity", 0).forGetter(PanelUpgrades::bonusCapacity)
             ).apply(instance, PanelUpgrades::new)
     );
 
     public static final StreamCodec<ByteBuf, PanelUpgrades> STREAM_CODEC = StreamCodec.composite(
-            ByteBufCodecs.VAR_INT, PanelUpgrades::efficiency,
-            ByteBufCodecs.VAR_INT, PanelUpgrades::capacity,
-            ByteBufCodecs.BOOL, PanelUpgrades::lens,
-            ByteBufCodecs.VAR_INT, PanelUpgrades::groupEfficiency,
-            ByteBufCodecs.VAR_INT, PanelUpgrades::groupCapacity,
-            ByteBufCodecs.BOOL, PanelUpgrades::groupLens,
+            ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list()), PanelUpgrades::tiers,
+            ByteBufCodecs.BOOL, PanelUpgrades::glass,
+            ByteBufCodecs.VAR_INT, PanelUpgrades::bonusGeneration,
+            ByteBufCodecs.VAR_INT, PanelUpgrades::bonusTransfer,
+            ByteBufCodecs.VAR_INT, PanelUpgrades::bonusCapacity,
             PanelUpgrades::new
     );
 
-    // All removable, as with panels from the old mod
-    public PanelUpgrades(int efficiency, int capacity, boolean lens) {
-        this(efficiency, capacity, lens, 0, 0, false);
-    }
-
-    public boolean canAdd(UpgradeType upgradeType) {
-        return switch (upgradeType) {
-            case EFFICIENCY -> efficiency < limit(ServerConfig.maxEfficiencyUpgrades());
-            case CAPACITY -> capacity < limit(ServerConfig.maxCapacityUpgrades());
-            case LENS -> !lens;
-        };
-    }
-
-    public PanelUpgrades with(UpgradeType upgradeType, boolean fromGroup) {
-        int permanent = fromGroup ? 1 : 0;
-        return switch (upgradeType) {
-            case EFFICIENCY -> new PanelUpgrades(efficiency + 1, capacity, lens,
-                    groupEfficiency + permanent, groupCapacity, groupLens);
-            case CAPACITY -> new PanelUpgrades(efficiency, capacity + 1, lens,
-                    groupEfficiency, groupCapacity + permanent, groupLens);
-            case LENS -> new PanelUpgrades(efficiency, capacity, true,
-                    groupEfficiency, groupCapacity, fromGroup);
-        };
-    }
-
-    // Lens first, then capacity, then efficiency. Null if nothing can be taken out
-    public UpgradeType nextRemovable() {
-        if (lens && !groupLens) {
-            return UpgradeType.LENS;
+    // Always one count per tier, so that equal panels stack
+    public PanelUpgrades {
+        Integer[] counts = new Integer[ServerConfig.TIERS.size()];
+        for (int i = 0; i < counts.length; i++) {
+            counts[i] = i < tiers.size() ? tiers.get(i) : 0;
         }
-        if (capacity > groupCapacity) {
-            return UpgradeType.CAPACITY;
-        }
-        if (efficiency > groupEfficiency) {
-            return UpgradeType.EFFICIENCY;
-        }
-        return null;
+        tiers = List.of(counts);
     }
 
-    public PanelUpgrades without(UpgradeType upgradeType) {
-        return switch (upgradeType) {
-            case EFFICIENCY -> new PanelUpgrades(efficiency - 1, capacity, lens,
-                    groupEfficiency, groupCapacity, groupLens);
-            case CAPACITY -> new PanelUpgrades(efficiency, capacity - 1, lens,
-                    groupEfficiency, groupCapacity, groupLens);
-            case LENS -> new PanelUpgrades(efficiency, capacity, false,
-                    groupEfficiency, groupCapacity, false);
-        };
+    public int count(int tier) {
+        return tiers.get(tier);
     }
 
-    // 0 in the config means no limit
-    private static int limit(int configured) {
-        return configured == 0 ? Integer.MAX_VALUE : configured;
+    public PanelUpgrades with(int tier) {
+        return withCount(tier, count(tier) + 1);
+    }
+
+    public PanelUpgrades without(int tier) {
+        return withCount(tier, count(tier) - 1);
+    }
+
+    public PanelUpgrades withGlass(boolean value) {
+        return new PanelUpgrades(tiers, value, bonusGeneration, bonusTransfer, bonusCapacity);
+    }
+
+    public boolean canAdd(int tier) {
+        return !PanelStats.of(this).equals(PanelStats.of(with(tier)));
+    }
+
+    public int highestTier() {
+        for (int i = tiers.size() - 1; i >= 0; i--) {
+            if (count(i) > 0 && ServerConfig.TIERS.get(i).item() != Items.AIR) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    private PanelUpgrades withCount(int tier, int count) {
+        List<Integer> counts = new ArrayList<>(tiers);
+        counts.set(tier, count);
+        return new PanelUpgrades(counts, glass, bonusGeneration, bonusTransfer, bonusCapacity);
     }
 }

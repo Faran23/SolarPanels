@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "solar_panels:item/group_capacity_upgrade"
-  }
-}

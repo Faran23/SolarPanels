@@ -21,7 +21,7 @@
         "model": "solar_panels:block/solar_panel_lens"
       },
       "when": {
-        "lens": "true"
+        "glass": "true"
       }
     },
     {

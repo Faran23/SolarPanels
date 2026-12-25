@@ -46,12 +46,14 @@ public record PanelInfo(SolarPanelBlockEntity.Status status, int output, long st
 
         if (details) {
             lines.add(Component.translatable("tooltip.solar_panels.upgrades_header").withStyle(Tooltips.TITLE));
-            lines.add(Component.translatable("tooltip.solar_panels.efficiency_upgrades",
-                    value(upgrades.efficiency())).withStyle(Tooltips.LABEL));
-            lines.add(Component.translatable("tooltip.solar_panels.capacity_upgrades",
-                    value(upgrades.capacity())).withStyle(Tooltips.LABEL));
-            if (upgrades.lens()) {
-                lines.add(Component.translatable("tooltip.solar_panels.lens").withStyle(Tooltips.LENS));
+            for (int i = 0; i < ServerConfig.TIERS.size(); i++) {
+                if (upgrades.count(i) > 0) {
+                    lines.add(Tooltips.tierName(ServerConfig.TIERS.get(i))
+                            .append(value(" [×" + upgrades.count(i) + "]")));
+                }
+            }
+            if (upgrades.glass()) {
+                lines.add(Component.translatable("tooltip.solar_panels.glass").withStyle(Tooltips.GLASS));
             }
         }
         return lines;

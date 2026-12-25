@@ -15,64 +15,58 @@ public class ModLangProvider extends LanguageProvider {
         add("tooltip.solar_panels.shift", "Hold [Shift] for details");
 
         add("solar_panels.configuration.title", "Solar Panel Settings");
-        section("synced", "Server Settings");
+        section("common", "Server Settings");
         section("client", "Client Settings");
 
-        config("baseGeneration", "Base Generation");
-        config("efficiencyPerUpgrade", "Generation per Efficiency Upgrade");
-        config("baseCapacity", "Base Capacity");
-        config("capacityPerUpgrade", "Capacity per Capacity Upgrade");
-        config("baseOutput", "Base Output");
-        config("maxEfficiencyUpgrades", "Max Efficiency Upgrades");
-        config("maxCapacityUpgrades", "Max Capacity Upgrades");
-        config("rainMultiplier", "Rain Multiplier");
-        config("nightMultiplier", "Night Multiplier");
-        config("enableCelestialLens", "Enable Celestial Lens");
-        config("enableGroupUpgrades", "Enable Group Upgrades");
-        config("maxGroupSize", "Max Group Size");
+        config("always_generate", "Always Generate");
+        config("default_color", "Default Panel Color");
+        config("initial_generation_rate", "Initial Generation Rate");
+        config("initial_transfer_rate", "Initial Transfer Rate");
+        config("initial_capacity", "Initial Capacity");
+        config("max_generation_rate", "Max Generation Rate");
+        config("max_transfer_rate", "Max Transfer Rate");
+        config("max_capacity", "Max Capacity");
+        config("rain_multiplier", "Rain Multiplier");
+        config("night_multiplier", "Night Multiplier");
+        config("enable_glass_upgrade", "Enable Glass Upgrade");
+        config("max_group_size", "Max Group Size");
 
-        config("showPlacementPreview", "Show Placement Preview");
-        config("previewColor", "Preview Color");
-        config("showDetailedTooltips", "Show Detailed Tooltips");
+        for (int i = 1; i <= 4; i++) {
+            config("tier" + i, "Tier " + i);
+            config("tier" + i + ".title", "Tier " + i);
+        }
+        config("upgrade_item", "Upgrade Item");
+        config("gen_increase", "Generation Increase");
+        config("transfer_increase", "Transfer Increase");
+        config("capacity_increase", "Capacity Increase");
+        config("tooltip_color", "Tooltip Color");
+        config("color", "Tooltip Color");
+
+        config("show_placement_preview", "Show Placement Preview");
+        config("preview_color", "Preview Color");
+        config("show_detailed_tooltips", "Show Detailed Tooltips");
         config("defaultPanelColor", "Default Panel Color");
 
         add(SolarPanel.SOLAR_PANEL.get(), "Solar Panel");
 
-        add("tooltip.solar_panels.output", "Output: %s");
+        add("tooltip.solar_panels.output", "Generation: %s");
         add("tooltip.solar_panels.capacity", "Capacity: %s");
-        add("tooltip.solar_panels.efficiency_upgrades", "Efficiency ×%s");
-        add("tooltip.solar_panels.capacity_upgrades", "Capacity ×%s");
-        add("tooltip.solar_panels.lens", "☾ Works at night and in rain");
-        add("tooltip.solar_panels.no_lens", "Daytime only · %s%% in rain");
+        add("tooltip.solar_panels.transfer", "Transfer: %s");
         add("tooltip.solar_panels.upgrades_header", "Upgrades:");
-
-        add(SolarPanel.EFFICIENCY_UPGRADE.get(), "Efficiency Upgrade");
-        add(SolarPanel.CAPACITY_UPGRADE.get(), "Capacity Upgrade");
-        add(SolarPanel.CELESTIAL_LENS.get(), "Celestial Lens");
-        add(SolarPanel.GROUP_EFFICIENCY_UPGRADE.get(), "Group Efficiency Upgrade");
-        add(SolarPanel.GROUP_CAPACITY_UPGRADE.get(), "Group Capacity Upgrade");
-        add(SolarPanel.GROUP_CELESTIAL_LENS.get(), "Group Celestial Lens");
-
-        add("message.solar_panels.lens_disabled", "Celestial Lenses are disabled");
-        add("message.solar_panels.group_disabled", "Group upgrades are disabled");
-        add("message.solar_panels.has_lens", "This panel already has a lens");
-        add("message.solar_panels.has_lens.group", "Every panel in this group already has a lens");
-        add("message.solar_panels.at_limit", "This panel is at the upgrade limit");
-        add("message.solar_panels.at_limit.group", "Every panel in this group is at the upgrade limit");
-
-        add("tooltip.solar_panels.effect.efficiency", "+%s generation");
+        add("tooltip.solar_panels.glass", "☾ Works at night, in rain and covered");
+        add("tooltip.solar_panels.no_glass", "%s%% effective at night · %s%% effective in rain");
+        add("tooltip.solar_panels.values_hint", "Hold [Ctrl] for values");
+        add("tooltip.solar_panels.values", "Per item: generation, transfer, capacity");
+        add("tooltip.solar_panels.effect.generation", "+%s generation");
+        add("tooltip.solar_panels.effect.transfer", "+%s transfer");
         add("tooltip.solar_panels.effect.capacity", "+%s capacity");
-        add("tooltip.solar_panels.effect.group", "Every panel in a group");
-        add("tooltip.solar_panels.use", "Right-click a panel to apply");
-        add("tooltip.solar_panels.use.spread", "Sneak + right-click: one per panel in a group");
-
-        add("tooltip.solar_panels.use.permanent", "Can't be removed once applied");
-        add("tooltip.solar_panels.use.remove", "Sneak + right-click empty-handed to take one back");
-        add("message.solar_panels.group_permanent", "Upgrades from group items can't be removed");
-
         add("tooltip.solar_panels.color", "Color: %s");
         add("tooltip.solar_panels.color_default", "Default");
 
+        add("message.solar_panels.has_glass", "This panel already has glass");
+        add("message.solar_panels.has_glass.group", "Every panel in this group already has glass");
+        add("message.solar_panels.at_limit", "This panel is at the upgrade limit");
+        add("message.solar_panels.at_limit.group", "Every panel in this group is at the upgrade limit");
         add("message.solar_panels.joins_group", "Joins group: %s → %s panels");
 
         add("config.jade.plugin_solar_panels.panel", "Solar Panel");
@@ -85,11 +79,13 @@ public class ModLangProvider extends LanguageProvider {
         add("info.solar_panels.group", "Group: %s panels");
 
         add("jei.solar_panels.panel_upgrades", "Panel Upgrades");
+        add("jei.solar_panels.glass", "Full output, even covered");
         add("jei.solar_panels.info.panel", "Generates energy in daylight under open sky. Rain and night reduce it. "
                 + "Panels touching side by side form a group that shares its energy and can be extracted from a single point. "
-                + "Sneak and right-click a panel with a dye to color its group.");
-        add("jei.solar_panels.info.lens", "A panel with a Celestial Lens works at full strength at night "
-                + "and in rain. It still needs a view of the sky.");
+                + "Right-click with an upgrade item to apply it, or sneak to apply one to each panel in a group. "
+                + "Sneak and right-click empty-handed to take one back.");
+        add("jei.solar_panels.info.glass", "A panel with a glass pane works at full strength at night, "
+                + "in rain and when covered, in any dimension with a sky.");
     }
 
     private void config(String key, String name) {

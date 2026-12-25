@@ -7,11 +7,12 @@ import io.github.faran23.solar_panels_new.config.ServerConfig;
 import io.github.faran23.solar_panels_new.upgrade.PanelStats;
 import io.github.faran23.solar_panels_new.upgrade.PanelUpgrades;
 import io.github.faran23.solar_panels_new.util.Tooltips;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
 import java.util.ArrayList;
@@ -28,21 +29,21 @@ public class PanelTooltip {
         }
 
         PanelUpgrades upgrades = stack.getOrDefault(SolarPanel.UPGRADES.get(), PanelUpgrades.EMPTY);
-        int output = PanelStats.fullSunOutput(upgrades);
-        int capacity = PanelStats.capacity(upgrades);
-        int energy = Math.min(stack.getOrDefault(SolarPanel.STORED_ENERGY.get(), 0), capacity);
+        PanelStats stats = PanelStats.of(upgrades);
+        int energy = Math.min(stack.getOrDefault(SolarPanel.STORED_ENERGY.get(), 0), stats.capacity());
         boolean details = ClientConfig.showDetailedTooltips();
         boolean shift = details && Minecraft.getInstance().hasShiftDown();
 
         List<Component> lines = new ArrayList<>();
-        lines.add(line("output", value(Tooltips.formatFE(output) + "/t")));
-        lines.add(line("capacity", value(Tooltips.formatFE(capacity))));
+        lines.add(line("output", value(Tooltips.formatFE(stats.generation()) + "/t")));
+        lines.add(line("transfer", value(Tooltips.formatFE(stats.transfer()) + "/t")));
+        lines.add(line("capacity", value(Tooltips.formatFE(stats.capacity()))));
 
-        Component bar = bar(energy, capacity);
+        Component bar = bar(energy, stats.capacity());
         if (shift) {
-            String amounts = " " + Tooltips.formatFE(energy) + " / " + Tooltips.formatFE(capacity);
+            String amounts = " " + Tooltips.formatFE(energy) + " / " + Tooltips.formatFE(stats.capacity());
             lines.add(Component.empty().append(bar).append(value(amounts)));
-            addDetails(lines, upgrades, output, capacity);
+            addUpgrades(lines, upgrades, Minecraft.getInstance().hasControlDown());
 
             DyeColor dye = stack.get(SolarPanel.GROUP_COLOR.get());
             Component color = dye == null
@@ -51,39 +52,44 @@ public class PanelTooltip {
             lines.add(line("color", color));
         } else {
             lines.add(bar);
+            lines.add(Component.empty());
             if (details) {
                 lines.add(Tooltips.shiftHint());
             }
         }
+        lines.add(Component.empty());
 
         event.getToolTip().addAll(1, lines);
     }
 
-    private static void addDetails(List<Component> lines, PanelUpgrades upgrades, int output, int capacity) {
+    private static void addUpgrades(List<Component> lines, PanelUpgrades upgrades, boolean values) {
+        lines.add(Component.empty());
         lines.add(Component.translatable("tooltip.solar_panels.upgrades_header").withStyle(Tooltips.TITLE));
-        lines.add(upgradeLine("efficiency_upgrades", upgrades.efficiency(),
-                Tooltips.formatFE(output - ServerConfig.baseGeneration()) + "/t"));
-        lines.add(upgradeLine("capacity_upgrades", upgrades.capacity(),
-                Tooltips.formatFE(capacity - ServerConfig.baseCapacity())));
 
-        if (upgrades.lens()) {
-            lines.add(indented(Component.translatable("tooltip.solar_panels.lens").withStyle(Tooltips.LENS)));
-        } else {
-            lines.add(line("no_lens", value(Math.round(ServerConfig.rainMultiplier() * 100))));
+        for (int i = 0; i < ServerConfig.TIERS.size(); i++) {
+            ServerConfig.Tier tier = ServerConfig.TIERS.get(i);
+            if (tier.item() == Items.AIR) {
+                continue;
+            }
+            String text = values
+                    ? "+" + Tooltips.formatFE(tier.generation()) + "/t, +"
+                    + Tooltips.formatFE(tier.transfer()) + "/t, +"
+                    + Tooltips.formatFE(tier.capacity())
+                    : "×" + upgrades.count(i);
+            lines.add(indented(Tooltips.tierName(tier).append(value(" [" + text + "]"))));
         }
+
+        if (upgrades.glass()) {
+            lines.add(indented(Component.translatable("tooltip.solar_panels.glass").withStyle(Tooltips.GLASS)));
+        } else if (!ServerConfig.alwaysGenerate()) {
+            lines.add(indented(line("no_glass", value(Math.round(ServerConfig.nightMultiplier() * 100)), value(Math.round(ServerConfig.rainMultiplier() * 100)))));
+        }
+
+        lines.add(Component.translatable("tooltip.solar_panels." + (values ? "values" : "values_hint"))
+                .withStyle(Tooltips.HINT));
     }
 
-    private static Component upgradeLine(String key, int count, String bonus) {
-        Component line = line(key, value(count));
-        if (count > 0) {
-            line = Component.empty()
-                    .append(line)
-                    .append(Component.literal(" (+" + bonus + ")").withStyle(Tooltips.LABEL));
-        }
-        return indented(line);
-    }
-
-    private static Component indented(Component line) {
+    private static MutableComponent indented(Component line) {
         return Component.literal("  ").append(line);
     }
 

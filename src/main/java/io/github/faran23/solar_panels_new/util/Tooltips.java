@@ -1,8 +1,11 @@
 package io.github.faran23.solar_panels_new.util;
 
+import io.github.faran23.solar_panels_new.config.ServerConfig;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
+import net.minecraft.world.item.ItemStack;
 
 import java.util.Locale;
 
@@ -10,7 +13,7 @@ public class Tooltips {
     public static final Style TITLE = Style.EMPTY.withColor(ChatFormatting.GOLD);
     public static final Style LABEL = Style.EMPTY.withColor(ChatFormatting.GRAY);
     public static final Style VALUE =  Style.EMPTY.withColor(ChatFormatting.WHITE);
-    public static final Style LENS = Style.EMPTY.withColor(ChatFormatting.AQUA);
+    public static final Style GLASS = Style.EMPTY.withColor(ChatFormatting.AQUA);
     public static final Style HINT =  Style.EMPTY.withColor(ChatFormatting.DARK_GRAY);
 
     private static final int BAR_LENGTH = 40;
@@ -42,5 +45,9 @@ public class Tooltips {
         filled = Math.min(filled, BAR_LENGTH);
         return Component.literal("|".repeat(filled)).withStyle(ChatFormatting.GREEN)
                 .append(Component.literal("|".repeat(BAR_LENGTH - filled)).withStyle(HINT));
+    }
+
+    public static MutableComponent tierName(ServerConfig.Tier tier) {
+        return new ItemStack(tier.item()).getHoverName().copy().withColor(tier.color());
     }
 }

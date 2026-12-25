@@ -8,8 +8,7 @@ import io.github.faran23.solar_panels_new.config.ServerConfig;
 import io.github.faran23.solar_panels_new.panel.SolarPanelBlock;
 import io.github.faran23.solar_panels_new.panel.SolarPanelBlockEntity;
 import io.github.faran23.solar_panels_new.upgrade.PanelUpgrades;
-import io.github.faran23.solar_panels_new.upgrade.UpgradeItem;
-import io.github.faran23.solar_panels_new.upgrade.UpgradeType;
+import io.github.faran23.solar_panels_new.upgrade.UpgradeHandler;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -65,17 +64,6 @@ public class SolarPanel {
                     () -> new BlockEntityType<>(SolarPanelBlockEntity::new, SOLAR_PANEL.get()));
 
     // items
-    // upgrades
-    public static final DeferredItem<UpgradeItem> EFFICIENCY_UPGRADE = upgrade("efficiency_upgrade", UpgradeType.EFFICIENCY, false);
-    public static final DeferredItem<UpgradeItem> CAPACITY_UPGRADE = upgrade("capacity_upgrade", UpgradeType.CAPACITY, false);
-    public static final DeferredItem<UpgradeItem> CELESTIAL_LENS = upgrade("celestial_lens", UpgradeType.LENS, false);
-    public static final DeferredItem<UpgradeItem> GROUP_EFFICIENCY_UPGRADE = upgrade("group_efficiency_upgrade", UpgradeType.EFFICIENCY, true);
-    public static final DeferredItem<UpgradeItem> GROUP_CAPACITY_UPGRADE = upgrade("group_capacity_upgrade", UpgradeType.CAPACITY, true);
-    public static final DeferredItem<UpgradeItem> GROUP_CELESTIAL_LENS = upgrade("group_celestial_lens", UpgradeType.LENS, true);
-
-    private static DeferredItem<UpgradeItem> upgrade(String name, UpgradeType type, boolean group) {
-        return ITEMS.registerItem(name, properties -> new UpgradeItem(properties, type, group));
-    }
     
     // components
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<PanelUpgrades>> UPGRADES =
@@ -102,12 +90,6 @@ public class SolarPanel {
             .icon(() -> new ItemStack(SOLAR_PANEL_ITEM.get()))
             .displayItems((parameters, output) -> {
                 output.accept(SOLAR_PANEL_ITEM.get());
-                output.accept(EFFICIENCY_UPGRADE.get());
-                output.accept(CAPACITY_UPGRADE.get());
-                output.accept(CELESTIAL_LENS.get());
-                output.accept(GROUP_EFFICIENCY_UPGRADE.get());
-                output.accept(GROUP_CAPACITY_UPGRADE.get());
-                output.accept(GROUP_CELESTIAL_LENS.get());
             }).build());
 
     public SolarPanel(IEventBus modEventBus, ModContainer modContainer) {
@@ -117,14 +99,15 @@ public class SolarPanel {
         CREATIVE_MODE_TABS.register(modEventBus);
         COMPONENTS.register(modEventBus);
 
-        modContainer.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
-        modContainer.registerConfig(ModConfig.Type.SYNCED, ServerConfig.SPEC);
+        modContainer.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC, "solar_panels-client.toml");
+        modContainer.registerConfig(ModConfig.Type.SYNCED, ServerConfig.SPEC, "solar_panels-common.toml");
 
         modEventBus.addListener((RegisterCapabilitiesEvent event) ->
                 event.registerBlockEntity(Capabilities.Energy.BLOCK, SOLAR_PANEL_BE.get(),
                         (panel, side) -> panel.getEnergyHandler()));
 
         NeoForge.EVENT_BUS.addListener(PanelColors::onUseItemOnBlock);
+        NeoForge.EVENT_BUS.addListener(UpgradeHandler::onUseItemOnBlock);
 
         // TOP
         modEventBus.addListener((InterModEnqueueEvent event) -> {

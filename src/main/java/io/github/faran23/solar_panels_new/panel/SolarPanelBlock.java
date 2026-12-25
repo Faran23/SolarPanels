@@ -1,15 +1,12 @@
 package io.github.faran23.solar_panels_new.panel;
 
-import io.github.faran23.solar_panels_new.SolarPanel;
 import io.github.faran23.solar_panels_new.color.PanelColors;
 import io.github.faran23.solar_panels_new.config.ServerConfig;
 import io.github.faran23.solar_panels_new.group.PanelGroup;
 import io.github.faran23.solar_panels_new.group.PanelGroups;
 import io.github.faran23.solar_panels_new.upgrade.PanelUpgrades;
-import io.github.faran23.solar_panels_new.upgrade.UpgradeType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Prediction;
@@ -19,6 +16,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -41,7 +39,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 public class SolarPanelBlock extends Block implements EntityBlock {
-    public static final BooleanProperty LENS = BooleanProperty.create("lens");
+    public static final BooleanProperty GLASS = BooleanProperty.create("glass");
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
 
     public static final BooleanProperty NORTH = BlockStateProperties.NORTH;
@@ -54,7 +52,7 @@ public class SolarPanelBlock extends Block implements EntityBlock {
     public SolarPanelBlock(Properties properties) {
         super(properties);
         registerDefaultState(stateDefinition.any()
-                .setValue(LENS, false)
+                .setValue(GLASS, false)
                 .setValue(POWERED, false)
                 .setValue(NORTH, false)
                 .setValue(EAST, false)
@@ -64,7 +62,7 @@ public class SolarPanelBlock extends Block implements EntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(LENS, POWERED, NORTH, EAST, SOUTH, WEST);
+        builder.add(GLASS, POWERED, NORTH, EAST, SOUTH, WEST);
     }
 
     @Override
@@ -150,30 +148,29 @@ public class SolarPanelBlock extends Block implements EntityBlock {
                 || !(level.getBlockEntity(pos) instanceof SolarPanelBlockEntity panel)) {
             return InteractionResult.PASS;
         }
-        // Only the server knows what the panel holds
         if (level.isClientSide()) {
             return InteractionResult.SUCCESS;
         }
 
         PanelUpgrades upgrades = panel.getUpgrades();
-        UpgradeType type = upgrades.nextRemovable();
-        if (type == null) {
-            if (!upgrades.equals(PanelUpgrades.EMPTY)) {
-                player.sendOverlayMessage(Component.translatable("message.solar_panels.group_permanent"));
-            }
+        int tier = upgrades.highestTier();
+        PanelUpgrades remaining;
+        Item item;
+        if (upgrades.glass()) {
+            remaining = upgrades.withGlass(false);
+            item = Items.GLASS_PANE;
+        } else if (tier >= 0) {
+            remaining = upgrades.without(tier);
+            item = ServerConfig.TIERS.get(tier).item();
+        } else {
             return InteractionResult.PASS;
         }
 
         PanelGroup group = panel.getGroup();
         long stored = group.stored();
-        panel.setUpgrades(upgrades.without(type));
+        panel.setUpgrades(remaining);
         group.redistribute(stored);
 
-        Item item = switch (type) {
-            case EFFICIENCY -> SolarPanel.EFFICIENCY_UPGRADE.get();
-            case CAPACITY -> SolarPanel.CAPACITY_UPGRADE.get();
-            case LENS -> SolarPanel.CELESTIAL_LENS.get();
-        };
         // Drops it if the inventory is full
         player.getInventory().placeItemBackInInventory(new ItemStack(item), Prediction.SERVER_ONLY);
         level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 1.0F, 1.0F);

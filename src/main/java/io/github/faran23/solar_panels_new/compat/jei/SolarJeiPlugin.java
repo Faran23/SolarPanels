@@ -1,6 +1,7 @@
 package io.github.faran23.solar_panels_new.compat.jei;
 
 import io.github.faran23.solar_panels_new.SolarPanel;
+import io.github.faran23.solar_panels_new.config.ServerConfig;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
@@ -8,7 +9,9 @@ import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.Items;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @JeiPlugin
@@ -25,18 +28,21 @@ public class SolarJeiPlugin implements IModPlugin {
 
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
-        registration.addRecipes(UpgradeCategory.TYPE, List.of(
-                SolarPanel.EFFICIENCY_UPGRADE.get(),
-                SolarPanel.CAPACITY_UPGRADE.get(),
-                SolarPanel.CELESTIAL_LENS.get(),
-                SolarPanel.GROUP_EFFICIENCY_UPGRADE.get(),
-                SolarPanel.GROUP_CAPACITY_UPGRADE.get(),
-                SolarPanel.GROUP_CELESTIAL_LENS.get()));
+        List<UpgradeCategory.Upgrade> upgrades = new ArrayList<>();
+        for (int i = 0; i < ServerConfig.TIERS.size(); i++) {
+            if (ServerConfig.TIERS.get(i).item() != Items.AIR) {
+                upgrades.add(new UpgradeCategory.Upgrade(i));
+            }
+        }
+        if (ServerConfig.enableGlassUpgrade()) {
+            upgrades.add(new UpgradeCategory.Upgrade(-1));
+            registration.addIngredientInfo(Items.GLASS_PANE,
+                    Component.translatable("jei.solar_panels.info.glass"));
+        }
+        registration.addRecipes(UpgradeCategory.TYPE, upgrades);
 
         registration.addIngredientInfo(SolarPanel.SOLAR_PANEL_ITEM.get(),
                 Component.translatable("jei.solar_panels.info.panel"));
-        registration.addIngredientInfo(SolarPanel.CELESTIAL_LENS.get(),
-                Component.translatable("jei.solar_panels.info.lens"));
     }
 
     @Override

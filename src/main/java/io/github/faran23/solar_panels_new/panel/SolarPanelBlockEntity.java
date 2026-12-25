@@ -32,6 +32,7 @@ import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 
 public class SolarPanelBlockEntity extends BlockEntity {
@@ -66,7 +67,7 @@ public class SolarPanelBlockEntity extends BlockEntity {
     public void tickServer() {
         BlockState state = SolarPanelBlock.connect(level, worldPosition, getBlockState())
                 .setValue(SolarPanelBlock.POWERED, factor() > 0)
-                .setValue(SolarPanelBlock.LENS, upgrades.lens());
+                .setValue(SolarPanelBlock.GLASS, upgrades.glass());
         if (state != getBlockState()) {
             level.setBlockAndUpdate(worldPosition, state);
         }
@@ -81,22 +82,26 @@ public class SolarPanelBlockEntity extends BlockEntity {
         }
     }
 
-    private boolean hasSky() {
-        return level.dimensionType().hasSkyLight()
-                && !level.dimensionType().hasFixedTime()
-                && level.canSeeSky(worldPosition.above());
-    }
-
     private boolean isNight() {
         float degrees = level.environmentAttributes().getValue(EnvironmentAttributes.SUN_ANGLE, worldPosition);
         return Mth.cos(degrees * Mth.DEG_TO_RAD) <= 0;
     }
 
+    private boolean blocked() {
+        if (ServerConfig.alwaysGenerate()) {
+            return false;
+        }
+        if (!level.dimensionType().hasSkyLight() || level.dimensionType().hasFixedTime()) {
+            return true;
+        }
+        return !upgrades.glass() && !level.canSeeSky(worldPosition.above());
+    }
+
     private double factor() {
-        if (!hasSky()) {
+        if (blocked()) {
             return 0;
         }
-        if (upgrades.lens()) {
+        if (ServerConfig.alwaysGenerate() || upgrades.glass()) {
             return 1;
         }
         double factor = 1;
@@ -110,7 +115,7 @@ public class SolarPanelBlockEntity extends BlockEntity {
     }
 
     public Status status() {
-        if (!hasSky()) {
+        if (blocked()) {
             return Status.NO_SKY;
         }
         if (energy >= getCapacity()) {
@@ -126,16 +131,16 @@ public class SolarPanelBlockEntity extends BlockEntity {
         return Status.RAIN;
     }
 
-    public int fullSunOutput() {
-        return PanelStats.fullSunOutput(upgrades);
+    public PanelStats stats() {
+        return PanelStats.of(upgrades);
     }
 
     public int currentOutput() {
-        return (int) Math.floor(fullSunOutput() * factor());
+        return (int) Math.floor(stats().generation() * factor());
     }
 
     public int getCapacity() {
-        return PanelStats.capacity(upgrades);
+        return stats().capacity();
     }
 
     public int getEnergy() {
@@ -155,8 +160,8 @@ public class SolarPanelBlockEntity extends BlockEntity {
         upgrades = value;
         energy = Math.min(energy, getCapacity());
         setChanged();
-        if (level != null && getBlockState().getValue(SolarPanelBlock.LENS) != value.lens()) {
-            level.setBlockAndUpdate(worldPosition, getBlockState().setValue(SolarPanelBlock.LENS, value.lens()));
+        if (level != null && getBlockState().getValue(SolarPanelBlock.GLASS) != value.glass()) {
+            level.setBlockAndUpdate(worldPosition, getBlockState().setValue(SolarPanelBlock.GLASS, value.glass()));
         }
     }
 
@@ -191,9 +196,10 @@ public class SolarPanelBlockEntity extends BlockEntity {
 
     // Old mod compat
     private void loadOldPanel(ValueInput input) {
-        int efficiency = Math.max(0, (input.getIntOr("Gen", 20) - 20) / 20);
-        int capacity = Math.max(0, (input.getIntOr("Capacity", 10000) - 10000) / 10000);
-        upgrades = new PanelUpgrades(efficiency, capacity, false);
+        upgrades = new PanelUpgrades(List.of(), false,
+                Math.max(0, input.getIntOr("Gen", 20) - 20),
+                Math.max(0, input.getIntOr("Transfer", 40) - 40),
+                Math.max(0, input.getIntOr("Capacity", 10000) - 10000));
         energy = Math.clamp(input.getIntOr("Energy", 0), 0, getCapacity());
         color = fromOldColor(input.getStringOr("Color", ""));
     }
@@ -201,9 +207,9 @@ public class SolarPanelBlockEntity extends BlockEntity {
     @Override
     protected void applyImplicitComponents(DataComponentGetter components) {
         super.applyImplicitComponents(components);
-        upgrades = components.getOrDefault(SolarPanel.UPGRADES.get(), PanelUpgrades.EMPTY);
-        energy = Math.min(components.getOrDefault(SolarPanel.STORED_ENERGY.get(), 0), getCapacity());
-        color = components.get(SolarPanel.GROUP_COLOR.get());
+        upgrades = components.getOrDefault(SolarPanel.UPGRADES.get(), upgrades);
+        energy = Math.min(components.getOrDefault(SolarPanel.STORED_ENERGY.get(), energy), getCapacity());
+        color = components.getOrDefault(SolarPanel.GROUP_COLOR.get(), color);
     }
 
     @Override
@@ -287,13 +293,11 @@ public class SolarPanelBlockEntity extends BlockEntity {
     }
 
     private void pushEnergy(ServerLevel serverLevel) {
-        int limit = (int) Math.min(Math.max(ServerConfig.baseOutput(), 2L * fullSunOutput()), Integer.MAX_VALUE);
-
         for (Direction direction : Direction.values()) {
             EnergyHandler target = neighbor(serverLevel, direction).getCapability();
-            // Other panels are skipped
+            // skip neighbor panels
             if (target != null && !(target instanceof PanelEnergyHandler)) {
-                EnergyHandlerUtil.move(energyHandler, target, limit, null);
+                EnergyHandlerUtil.move(energyHandler, target, Integer.MAX_VALUE, null);
             }
         }
     }

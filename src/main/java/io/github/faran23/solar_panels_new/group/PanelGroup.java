@@ -47,11 +47,19 @@ public class PanelGroup {
 
     public int extract(int amount, TransactionContext transaction) {
         long stored = stored();
-        int extracted = (int) Math.min(amount, stored);
+        int extracted = (int) Math.min(amount, Math.min(stored, transfer()));
         if (extracted > 0) {
             spread(stored - extracted, transaction);
         }
         return extracted;
+    }
+
+    public long transfer() {
+        long total = 0;
+        for (SolarPanelBlockEntity panel : panels) {
+            total += panel.stats().transfer();
+        }
+        return total;
     }
 
     public void invalidate() {

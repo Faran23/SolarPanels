@@ -7,13 +7,9 @@ import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.ItemModelGenerators;
 import net.minecraft.client.data.models.ModelProvider;
 import net.minecraft.client.data.models.blockstates.MultiPartGenerator;
-import net.minecraft.client.data.models.model.ModelTemplates;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
-
-import java.util.List;
 
 public class ModModels extends ModelProvider {
     public ModModels(PackOutput output) {
@@ -29,7 +25,7 @@ public class ModModels extends ModelProvider {
                         BlockModelGenerators.plainVariant(model("solar_panel_on")))
                 .with(BlockModelGenerators.condition(SolarPanelBlock.POWERED, false),
                         BlockModelGenerators.plainVariant(model("solar_panel_off")))
-                .with(BlockModelGenerators.condition(SolarPanelBlock.LENS, true),
+                .with(BlockModelGenerators.condition(SolarPanelBlock.GLASS, true),
                         BlockModelGenerators.plainVariant(model("solar_panel_lens")))
                 .with(BlockModelGenerators.condition(SolarPanelBlock.NORTH, false),
                         BlockModelGenerators.plainVariant(model("solar_panel_border")))
@@ -42,13 +38,6 @@ public class ModModels extends ModelProvider {
         );
 
         blockModels.registerSimpleTintedItemModel(panel, model("solar_panel_on"), new PanelItemTint());
-
-        for (Item item : List.of(
-                SolarPanel.EFFICIENCY_UPGRADE.get(), SolarPanel.CAPACITY_UPGRADE.get(), SolarPanel.CELESTIAL_LENS.get(),
-                SolarPanel.GROUP_EFFICIENCY_UPGRADE.get(), SolarPanel.GROUP_CAPACITY_UPGRADE.get(),
-                SolarPanel.GROUP_CELESTIAL_LENS.get())) {
-            itemModels.generateFlatItem(item, ModelTemplates.FLAT_ITEM);
-        }
     }
 
     private static Identifier model(String name) {
