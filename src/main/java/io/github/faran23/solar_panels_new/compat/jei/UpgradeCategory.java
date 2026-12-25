@@ -76,8 +76,8 @@ public class UpgradeCategory implements IRecipeCategory<UpgradeCategory.Upgrade>
         upgraded.set(SolarPanel.UPGRADES.get(),
                 glass ? PanelUpgrades.EMPTY.withGlass(true) : PanelUpgrades.EMPTY.with(upgrade.tier()));
 
-        builder.addInputSlot(47, 1).setStandardSlotBackground().add(new ItemStack(item));
-        builder.addInputSlot(87, 1).setStandardSlotBackground().add(new ItemStack(SolarPanel.SOLAR_PANEL_ITEM.get()));
+        builder.addInputSlot(67, 1).setStandardSlotBackground().add(new ItemStack(item));
+//        builder.addInputSlot(87, 1).setStandardSlotBackground().add(new ItemStack(SolarPanel.SOLAR_PANEL_ITEM.get()));
         builder.addOutputSlot(67, 41).setOutputSlotBackground().add(upgraded);
     }
 

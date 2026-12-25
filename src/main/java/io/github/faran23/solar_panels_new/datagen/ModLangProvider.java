@@ -78,11 +78,11 @@ public class ModLangProvider extends LanguageProvider {
         add("info.solar_panels.group", "Group: %s panels");
 
         add("jei.solar_panels.panel_upgrades", "Panel Upgrades");
-        add("jei.solar_panels.glass", "Full output, even covered");
-        add("jei.solar_panels.info.panel", "Generates energy in daylight under open sky. Rain and night reduce it. "
-                + "Panels touching side by side form a group that shares its energy and can be extracted from a single point. "
-                + "Right-click with an upgrade item to apply it, or sneak to apply one to each panel in a group. "
-                + "Sneak and right-click empty-handed to take one back.");
+        add("jei.solar_panels.glass", "100% generation in night/rain");
+        add("jei.solar_panels.info.panel", "Generates energy in daylight under an open sky. Generation rate is reduced at night time and during rainfall. "
+                + "\nPanels touching side by side form a group that shares its energy and can be extracted from a single point. "
+                + "\nRight-click with an upgrade item to apply it, or sneak to apply one to every panel in a group (or to as many as you have items in hand). "
+                + "Sneak and right-click empty-handed to take an upgrade back out.");
         add("jei.solar_panels.info.glass", "A panel with a glass pane works at full strength at night, "
                 + "in rain and when covered, in any dimension with a sky.");
     }
