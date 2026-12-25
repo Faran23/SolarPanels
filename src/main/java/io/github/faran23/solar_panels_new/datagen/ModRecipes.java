@@ -18,10 +18,9 @@ public class ModRecipes extends RecipeProvider {
     protected void buildRecipes() {
         shaped(RecipeCategory.MISC, SolarPanel.SOLAR_PANEL_ITEM.get())
                 .pattern("GGG")
-                .pattern("LRL")
+                .pattern("IRI")
                 .pattern("III")
                 .define('G', Items.GLASS_PANE)
-                .define('L', Items.LAPIS_LAZULI)
                 .define('R', Items.REDSTONE)
                 .define('I', Items.IRON_INGOT)
                 .unlockedBy("has_redstone", has(Items.REDSTONE))
