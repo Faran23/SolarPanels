@@ -72,6 +72,10 @@ public class ModLangProvider extends LanguageProvider {
 
         add("tooltip.solar_panels.color", "Color: %s");
         add("tooltip.solar_panels.color_default", "Default");
+
+        add("message.solar_panels.joins_group", "Joins group: %s → %s panels");
+
+
     }
 
     private void config(String key, String name) {

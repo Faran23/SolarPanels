@@ -13,6 +13,8 @@ public class Tooltips {
     public static final Style LENS = Style.EMPTY.withColor(ChatFormatting.AQUA);
     public static final Style HINT =  Style.EMPTY.withColor(ChatFormatting.DARK_GRAY);
 
+    private static final int BAR_LENGTH = 40;
+
     public static String formatFE(long fe) {
         if (fe <= 100_000) {
             return String.format(Locale.US, "%,d FE", fe);
@@ -33,5 +35,12 @@ public class Tooltips {
         long fraction = tenths % 10;
         String decimal = fraction == 0 ? "" : "." + fraction;
         return String.format(Locale.US, "%,d%s%s FE", whole, decimal, suffix);
+    }
+
+    public static Component bar(long energy, long capacity) {
+        int filled = capacity > 0 ? (int) (energy * BAR_LENGTH / capacity) : 0;
+        filled = Math.min(filled, BAR_LENGTH);
+        return Component.literal("|".repeat(filled)).withStyle(ChatFormatting.GREEN)
+                .append(Component.literal("|".repeat(BAR_LENGTH - filled)).withStyle(HINT));
     }
 }

@@ -13,6 +13,7 @@
   "message.solar_panels.group_permanent": "Upgrades from group items can't be removed",
   "message.solar_panels.has_lens": "This panel already has a lens",
   "message.solar_panels.has_lens.group": "Every panel in this group already has a lens",
+  "message.solar_panels.joins_group": "Joins group: %s → %s panels",
   "message.solar_panels.lens_disabled": "Celestial Lenses are disabled",
   "solar_panels.configuration.baseCapacity": "Base Capacity",
   "solar_panels.configuration.baseGeneration": "Base Generation",

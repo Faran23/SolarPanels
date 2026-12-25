@@ -4,6 +4,7 @@ import io.github.faran23.solar_panels_new.color.client.PanelItemTint;
 import io.github.faran23.solar_panels_new.color.client.PanelTintSource;
 import io.github.faran23.solar_panels_new.config.ClientConfig;
 import io.github.faran23.solar_panels_new.panel.client.PanelTooltip;
+import io.github.faran23.solar_panels_new.preview.client.PlacementPreview;
 import io.github.faran23.solar_panels_new.upgrade.client.UpgradeTooltip;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
@@ -25,6 +26,7 @@ public class SolarPanelClient {
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         NeoForge.EVENT_BUS.addListener(PanelTooltip::onTooltip);
         NeoForge.EVENT_BUS.addListener(UpgradeTooltip::onTooltip);
+        NeoForge.EVENT_BUS.addListener(PlacementPreview::onClientTick);
 
         modEventBus.addListener((RegisterColorHandlersEvent.BlockTintSources event) ->
                 event.register(List.of(new PanelTintSource()), SolarPanel.SOLAR_PANEL.get()));
