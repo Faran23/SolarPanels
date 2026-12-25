@@ -2,6 +2,7 @@ package io.github.faran23.solar_panels_new;
 
 import com.mojang.serialization.Codec;
 import io.github.faran23.solar_panels_new.color.PanelColors;
+import io.github.faran23.solar_panels_new.compat.top.SolarTopPlugin;
 import io.github.faran23.solar_panels_new.config.ClientConfig;
 import io.github.faran23.solar_panels_new.config.ServerConfig;
 import io.github.faran23.solar_panels_new.panel.SolarPanelBlock;
@@ -18,9 +19,12 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.InterModComms;
 import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.event.lifecycle.InterModEnqueueEvent;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -121,6 +125,13 @@ public class SolarPanel {
                         (panel, side) -> panel.getEnergyHandler()));
 
         NeoForge.EVENT_BUS.addListener(PanelColors::onUseItemOnBlock);
+
+        // TOP
+        modEventBus.addListener((InterModEnqueueEvent event) -> {
+            if (ModList.get().isLoaded("theoneprobe")) {
+                InterModComms.sendTo("theoneprobe", "getTheOneProbe", SolarTopPlugin::new);
+            }
+        });
 
     }
 }

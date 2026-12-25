@@ -83,6 +83,13 @@ public class ModLangProvider extends LanguageProvider {
         add("info.solar_panels.full", "Full");
         add("info.solar_panels.energy", "Energy: %s");
         add("info.solar_panels.group", "Group: %s panels");
+
+        add("jei.solar_panels.panel_upgrades", "Panel Upgrades");
+        add("jei.solar_panels.info.panel", "Generates energy in daylight under open sky. Rain and night reduce it. "
+                + "Panels touching side by side form a group that shares its energy and can be extracted from a single point. "
+                + "Sneak and right-click a panel with a dye to color its group.");
+        add("jei.solar_panels.info.lens", "A panel with a Celestial Lens works at full strength at night "
+                + "and in rain. It still needs a view of the sky.");
     }
 
     private void config(String key, String name) {
